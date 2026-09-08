@@ -1,78 +1,174 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CharacterController))]
+[DefaultExecutionOrder(200), RequireComponent(typeof(CharacterController))]
 public sealed class ShipWalkthroughController : MonoBehaviour
 {
     public Camera playerCamera;
-    public Camera overviewCamera;
+    public ShipHelm helm;
     public float walkSpeed = 3.2f;
     public float sprintSpeed = 5.5f;
     public float sensitivity = 0.12f;
+    public OdysseyusOcean ocean;
+    public float swimSpeed = 2.8f;
+    public ShipMotionProxy shipPlatform;
+    readonly RaycastHit[] supportHits = new RaycastHit[16];
+    bool supported;
+    Vector3 platformAnchor, inheritedVelocity, localSpawn;
+    Quaternion lastPlatformRotation, localSpawnRotation;
+    public bool IsOnShip => supported;
     CharacterController controller;
     Vector3 spawn;
     Quaternion spawnRotation;
     float pitch, verticalSpeed;
-    bool overview;
+    bool overview => helm && helm.ThirdPerson;
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
         spawn = transform.position;
         spawnRotation = transform.rotation;
-        SetOverview(false);
+        if(shipPlatform)
+        {
+            localSpawn=shipPlatform.transform.InverseTransformPoint(spawn);
+            localSpawnRotation=Quaternion.Inverse(shipPlatform.transform.rotation)*spawnRotation;
+        }
+        LockCursor();
     }
 
-    void Update()
+    void LateUpdate()
     {
+        if(helm && helm.IsHelming) helm.PlacePlayer(); else CarryWithShip();
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         if (keyboard == null || mouse == null) return;
-        if (keyboard.tabKey.wasPressedThisFrame) SetOverview(!overview);
+        if(keyboard.eKey.wasPressedThisFrame && helm && Cursor.lockState==CursorLockMode.Locked)
+        {
+            if(helm.IsHelming) helm.Exit(); else helm.Enter();
+        }
         if (keyboard.escapeKey.wasPressedThisFrame) UnlockCursor();
-        if (!overview && mouse.leftButton.wasPressedThisFrame) LockCursor();
-        if (keyboard.rKey.wasPressedThisFrame || transform.position.y < -5f) ResetPosition();
-        if (overview) return;
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (mouse.leftButton.wasPressedThisFrame) LockCursor();
+        if (keyboard.rKey.wasPressedThisFrame || transform.position.y < (ocean ? ocean.SeaLevel-ocean.waterDepth-10f : -5f)) ResetPosition();
+        if (keyboard.f6Key.wasPressedThisFrame && ocean)
+        {
+            if(helm && helm.IsHelming) helm.Exit();
+            controller.enabled=false;
+            transform.position=new Vector3(0,ocean.SeaLevel-3f,20);
+            controller.enabled=true;
+            verticalSpeed=0;
+            supported=false;
+            inheritedVelocity=Vector3.zero;
+            LockCursor();
+        }
+        if (!overview && Cursor.lockState == CursorLockMode.Locked)
         {
             Vector2 look = mouse.delta.ReadValue() * sensitivity;
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
+        if(helm && helm.IsHelming) { helm.HandleInput(keyboard); return; }
         Vector2 input = Vector2.zero;
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (!overview && Cursor.lockState == CursorLockMode.Locked)
         {
             input.x = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
             input.y = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
         }
         input = Vector2.ClampMagnitude(input, 1f);
-        if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
-        if (controller.isGrounded && keyboard.spaceKey.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked)
-            verticalSpeed = Mathf.Sqrt(2f * 9.81f * 0.6f);
+        bool swimming = ocean && ocean.IsWater(transform.position+Vector3.up*.8f);
+        if(swimming)
+        {
+            supported=false;
+            inheritedVelocity=Vector3.zero;
+            verticalSpeed=0;
+            Vector3 swim=(playerCamera.transform.forward*input.y+transform.right*input.x);
+            if(Cursor.lockState==CursorLockMode.Locked)
+            {
+                if(keyboard.spaceKey.isPressed) swim+=Vector3.up;
+                if(keyboard.leftCtrlKey.isPressed) swim+=Vector3.down;
+            }
+            controller.Move(Vector3.ClampMagnitude(swim,1)*swimSpeed*Time.deltaTime);
+            return;
+        }
+        bool grounded=controller.isGrounded||supported;
+        if (grounded && verticalSpeed < 0f) { verticalSpeed = -2f; inheritedVelocity=Vector3.zero; }
+        if (grounded && keyboard.spaceKey.wasPressedThisFrame && !overview && Cursor.lockState == CursorLockMode.Locked)
+        {
+            if(supported && shipPlatform.physicsHull.Body) inheritedVelocity=shipPlatform.physicsHull.Body.GetPointVelocity(transform.position);
+            verticalSpeed = Mathf.Sqrt(2f * 9.81f * 0.6f)+inheritedVelocity.y;
+            inheritedVelocity.y=0;
+            supported=false;
+        }
         verticalSpeed -= 9.81f * Time.deltaTime;
         var velocity = (transform.right * input.x + transform.forward * input.y) * (keyboard.leftShiftKey.isPressed ? sprintSpeed : walkSpeed);
         velocity.y = verticalSpeed;
-        controller.Move(velocity * Time.deltaTime);
+        var flags=controller.Move((velocity+inheritedVelocity) * Time.deltaTime);
+        if((flags & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
+        RefreshSupport();
+    }
+
+    void CarryWithShip()
+    {
+        if(!supported||!shipPlatform) return;
+        var platform=shipPlatform.transform;
+        Quaternion delta=platform.rotation*Quaternion.Inverse(lastPlatformRotation);
+        Vector3 forward=Vector3.ProjectOnPlane(delta*transform.forward,Vector3.up);
+        controller.enabled=false;
+        transform.position=platform.TransformPoint(platformAnchor);
+        if(forward.sqrMagnitude>.001f) transform.rotation=Quaternion.LookRotation(forward,Vector3.up);
+        controller.enabled=true;
+    }
+
+    void RefreshSupport()
+    {
+        bool found=false;
+        if(shipPlatform && verticalSpeed<=0)
+        {
+            int count=Physics.SphereCastNonAlloc(transform.position+Vector3.up*.35f,.2f,Vector3.down,supportHits,.25f,~0,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+                if(supportHits[i].collider.transform.IsChildOf(shipPlatform.transform) && supportHits[i].normal.y>.5f) {found=true;break;}
+        }
+        if(supported && !found && shipPlatform.physicsHull.Body)
+        {
+            var motion=shipPlatform.physicsHull.Body.GetPointVelocity(transform.position);
+            inheritedVelocity=Vector3.ProjectOnPlane(motion,Vector3.up);
+            verticalSpeed+=motion.y;
+        }
+        supported=found;
+        if(found)
+        {
+            platformAnchor=shipPlatform.transform.InverseTransformPoint(transform.position);
+            lastPlatformRotation=shipPlatform.transform.rotation;
+        }
     }
 
     public void ResetPosition()
     {
+        if(helm && helm.IsHelming) helm.Exit();
         controller.enabled = false;
-        transform.SetPositionAndRotation(spawn, spawnRotation);
+        transform.SetPositionAndRotation(shipPlatform?shipPlatform.transform.TransformPoint(localSpawn):spawn,
+            shipPlatform?Quaternion.Euler(0,(shipPlatform.transform.rotation*localSpawnRotation).eulerAngles.y,0):spawnRotation);
         controller.enabled = true;
         verticalSpeed = pitch = 0f;
+        inheritedVelocity=Vector3.zero;
+        supported=false;
         playerCamera.transform.localRotation = Quaternion.identity;
     }
 
-    public void SetOverview(bool value)
+    public void BeginHelm()
     {
-        overview = value;
-        playerCamera.gameObject.SetActive(!value);
-        overviewCamera.gameObject.SetActive(value);
-        if (value) UnlockCursor(); else LockCursor();
+        supported=false;
+        inheritedVelocity=Vector3.zero;
+        verticalSpeed=pitch=0;
+        playerCamera.transform.localRotation=Quaternion.identity;
+        controller.enabled=false;
     }
-
+    public void EndHelm()
+    {
+        controller.enabled=true;
+        verticalSpeed=-2;
+        RefreshSupport();
+    }
     static void LockCursor() { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
     static void UnlockCursor() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     void OnDisable() { UnlockCursor(); }
@@ -80,10 +176,21 @@ public sealed class ShipWalkthroughController : MonoBehaviour
 
     void OnGUI()
     {
-        GUI.Box(new Rect(16, 16, 580, 76), "ODYSSEYUS / SHIP WALKTHROUGH");
+        if(helm && helm.IsHelming)
+        {
+            GUI.Box(new Rect(16,16,640,100), "ODYSSEYUS / HELM");
+            GUI.Label(new Rect(28,42,610,22), "W/S: Ahead / Astern   A/D: Rudder   Tab: Ship camera   E: Leave helm");
+            GUI.Label(new Rect(28,64,610,22), $"Speed: {helm.drive.Speed*1.94384f:F1} kn   Engine: {helm.drive.Throttle*100:F0}%   Rudder: {helm.drive.Rudder*35:F0} deg");
+            GUI.Label(new Rect(28,86,610,22), helm.ThirdPerson ? "Mouse: Orbit ship   Wheel: Zoom   Esc: Release cursor   Click: Resume" : "Esc: Release cursor   Click: Resume   R: Return to deck");
+            return;
+        }
+        GUI.Box(new Rect(16, 16, 620, 100), "ODYSSEYUS / SHIP WALKTHROUGH");
         GUI.Label(new Rect(28, 42, 560, 22), "WASD: Move   Mouse: Look   Shift: Run   Space: Jump   R: Reset");
-        GUI.Label(new Rect(28, 64, 560, 22), "Tab: Ship overview / FPS   Esc: Release cursor   Click: Resume");
+        GUI.Label(new Rect(28, 64, 560, 22), "E: Use nearby helm   Esc: Release cursor   Click: Resume");
+        GUI.Label(new Rect(28, 86, 600, 22), "Water: Space up / Ctrl down   F6: Dive test   R: Return to ship");
+        if(helm && helm.CanEnter) GUI.Label(new Rect(Screen.width/2f-90,Screen.height/2f+30,220,30), "E - Take the helm");
         if (!overview && Cursor.lockState == CursorLockMode.Locked)
             GUI.Label(new Rect(Screen.width / 2f - 4, Screen.height / 2f - 10, 16, 20), "+");
     }
 }
+

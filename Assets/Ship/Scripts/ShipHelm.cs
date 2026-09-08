@@ -1,0 +1,120 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[DefaultExecutionOrder(300)]
+public sealed class ShipHelm : MonoBehaviour
+{
+    public ShipWalkthroughController player;
+    public ShipMotionProxy ship;
+    public ShipDrive drive;
+    public Transform wheel;
+    public Transform[] wheelParts;
+    public Camera chaseCamera;
+    public Vector3 standingPosition=new Vector3(-13.25f,10.825f,0);
+    public Vector3 cameraOffset=new Vector3(55,28,22);
+    public Vector3 cameraTarget=new Vector3(-8,4,0);
+    public float orbitSensitivity=.18f;
+    public float zoomSensitivity=.025f;
+    public float minimumCameraDistance=45f;
+    public float maximumCameraDistance=140f;
+    float orbitYaw, orbitPitch, orbitDistance;
+    float displayedYaw, displayedPitch, displayedDistance;
+    public bool IsHelming { get; private set; }
+    public bool ThirdPerson { get; private set; }
+    public bool CanEnter => player && ship &&
+        Vector3.Distance(ship.transform.InverseTransformPoint(player.transform.position),standingPosition)<2.2f;
+    Vector3[] wheelPositions;
+    Quaternion[] wheelRotations;
+    Vector3 wheelCenter;
+    Quaternion lastShipRotation;
+
+    void Awake()
+    {
+        Vector3 offset=cameraOffset-cameraTarget;
+        orbitDistance=Mathf.Clamp(offset.magnitude,minimumCameraDistance,maximumCameraDistance);
+        orbitYaw=Mathf.Atan2(offset.x,offset.z)*Mathf.Rad2Deg;
+        orbitPitch=Mathf.Clamp(Mathf.Asin(offset.normalized.y)*Mathf.Rad2Deg,12,75);
+        wheelCenter=ship.transform.InverseTransformPoint(wheel.position);
+        wheelPositions=new Vector3[wheelParts.Length];wheelRotations=new Quaternion[wheelParts.Length];
+        for(int i=0;i<wheelParts.Length;i++)
+        {
+            wheelPositions[i]=ship.transform.InverseTransformPoint(wheelParts[i].position);
+            wheelRotations[i]=Quaternion.Inverse(ship.transform.rotation)*wheelParts[i].rotation;
+        }
+        SetThirdPerson(false);
+    }
+    public bool Enter()
+    {
+        if(IsHelming || !CanEnter) return false;
+        IsHelming=true;
+        lastShipRotation=ship.transform.rotation;
+        player.BeginHelm();
+        PlacePlayer();
+        player.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(-ship.transform.right,Vector3.up));
+        SetThirdPerson(false);
+        return true;
+    }
+    public void Exit()
+    {
+        if(!IsHelming) return;
+        IsHelming=false;drive.SetInput(0,0);SetThirdPerson(false);
+        player.EndHelm();
+    }
+    public void PlacePlayer()
+    {
+        var cc=player.GetComponent<CharacterController>();
+        cc.enabled=false;
+        player.transform.position=ship.transform.TransformPoint(standingPosition);
+        var facing=Vector3.ProjectOnPlane(ship.transform.rotation*Quaternion.Inverse(lastShipRotation)*player.transform.forward,Vector3.up);
+        if(facing.sqrMagnitude>.001f) player.transform.rotation=Quaternion.LookRotation(facing,Vector3.up);
+        lastShipRotation=ship.transform.rotation;
+    }
+    public void HandleInput(Keyboard keyboard)
+    {
+        if(!IsHelming) return;
+        if(keyboard.tabKey.wasPressedThisFrame) SetThirdPerson(!ThirdPerson);
+        bool active=Cursor.lockState==CursorLockMode.Locked && Application.isFocused;
+        drive.SetInput(active?((keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0)):0,
+            active?((keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0)):0);
+        if(active && ThirdPerson && Mouse.current!=null)
+            Orbit(Mouse.current.delta.ReadValue(),Mouse.current.scroll.ReadValue().y);
+    }
+    public void Orbit(Vector2 mouseDelta,float scroll)
+    {
+        if(!ThirdPerson) return;
+        orbitYaw=Mathf.Repeat(orbitYaw+mouseDelta.x*orbitSensitivity,360);
+        orbitPitch=Mathf.Clamp(orbitPitch-mouseDelta.y*orbitSensitivity,12,75);
+        orbitDistance=Mathf.Clamp(orbitDistance-scroll*zoomSensitivity,minimumCameraDistance,maximumCameraDistance);
+    }
+    public void SetThirdPerson(bool value)
+    {
+        ThirdPerson=IsHelming && value;
+        if(ThirdPerson) UpdateCamera(true);
+        if(chaseCamera) chaseCamera.gameObject.SetActive(ThirdPerson);
+        if(player && player.playerCamera) player.playerCamera.gameObject.SetActive(!ThirdPerson);
+    }
+    void LateUpdate()
+    {
+        if(ThirdPerson) UpdateCamera(false);
+        Quaternion turn=Quaternion.AngleAxis(drive.Rudder*65,Vector3.right);
+        for(int i=0;i<wheelParts.Length;i++)
+            wheelParts[i].SetPositionAndRotation(ship.transform.TransformPoint(wheelCenter+turn*(wheelPositions[i]-wheelCenter)),
+                ship.transform.rotation*turn*wheelRotations[i]);
+    }
+    void UpdateCamera(bool snap)
+    {
+        // Follow heading without copying the ocean's roll into the horizon.
+        Quaternion heading=Quaternion.LookRotation(Vector3.ProjectOnPlane(ship.transform.forward,Vector3.up),Vector3.up);
+        Vector3 target=ship.transform.position+heading*cameraTarget;
+        float blend=snap?1:1-Mathf.Exp(-12*Time.deltaTime);
+        displayedYaw=Mathf.LerpAngle(displayedYaw,orbitYaw,blend);
+        displayedPitch=Mathf.Lerp(displayedPitch,orbitPitch,blend);
+        displayedDistance=Mathf.Lerp(displayedDistance,orbitDistance,blend);
+        float yaw=displayedYaw*Mathf.Deg2Rad, pitch=displayedPitch*Mathf.Deg2Rad;
+        Vector3 offset=new Vector3(Mathf.Sin(yaw)*Mathf.Cos(pitch),Mathf.Sin(pitch),Mathf.Cos(yaw)*Mathf.Cos(pitch))*displayedDistance;
+        chaseCamera.transform.position=target+heading*offset;
+        chaseCamera.transform.rotation=Quaternion.LookRotation(target-chaseCamera.transform.position,Vector3.up);
+    }
+    void OnApplicationFocus(bool focused) { if(!focused && drive) drive.SetInput(0,0); }
+    void OnDisable() { if(drive) drive.SetInput(0,0); }
+}
