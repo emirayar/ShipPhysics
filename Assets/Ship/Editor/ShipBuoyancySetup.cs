@@ -9,7 +9,7 @@ public static class ShipBuoyancySetup
     [MenuItem("Tools/Odysseyus/Set Up Buoyancy")]
     public static void Create()
     {
-        var ship=GameObject.Find("Odysseyus v06");
+        var ship=GameObject.Find("Odysseyus v07");
         var ocean=Object.FindFirstObjectByType<OdysseyusOcean>();
         if(!ship||!ocean) throw new System.InvalidOperationException("Ship and ocean are required.");
         var bodyObject=GameObject.Find("Ship Physics Hull");
@@ -88,5 +88,6 @@ public static class ShipBuoyancySetup
         }
     }
 }
+
 
 

@@ -9,7 +9,7 @@ The scene uses the project's own URP water shaders. No paid package is required.
 - In water: Space ascends, left Ctrl descends.
 - F6: jump to a dive test position outside the ship.
 - R: return to the saved ship spawn.
-- E near the bridge wheel: enter/leave helm. W/S: hold ahead/astern power; A/D: rudder. Releasing keys returns controls to neutral gradually.
+- E near the bridge wheel: enter/leave helm. W/S: hold ahead/astern power; A/D: rudder. Throttle returns to neutral unless the hold lever is active; rudder keeps its angle. Space at the helm centers it.
 - Tab while helming: switch FPS/chase camera. Esc releases the mouse and returns engine input to neutral; click to resume.
 
 ## Setup and tuning
@@ -46,9 +46,11 @@ Verified 2026-09-07: isolated 30-second calm recovery reached y=0 and zero tilt/
 
 The existing bridge wheel is the interaction point (E within 2.2 m of the standing position on D4). The character stays at the wheel while controlling the vessel, and returns to walking when leaving it. Tab has no camera action away from the helm. The former overview camera was removed from the scene.
 
-The bow is local -X. `ShipDrive` adds gradually applied forward/reverse acceleration, longitudinal water drag, lateral resistance, and speed-dependent yaw control to the buoyant body. Reverse power is 45% of ahead power. Rudder response reverses in astern motion. Releasing the helm removes engine/rudder input; inertia decays through drag. This is a handling prototype, without engine sound, propeller wake, or detailed rudder hydrodynamics.
+The bow is local -X. `ShipDrive` adds gradually applied forward/reverse acceleration, longitudinal water drag, lateral resistance, and speed-dependent yaw control to the buoyant body. Reverse power is 45% of ahead power. Rudder response reverses in astern motion. Releasing the helm clears key input. Throttle hold preserves engine power when enabled; rudder keeps its angle. The left console lever toggles emergency braking; the right toggles throttle hold. This is a handling prototype, without engine sound, propeller wake, or detailed rudder hydrodynamics.
 
 The chase camera follows the ship heading with an upright horizon. Camera framing and helm standing position can be tuned on `ShipHelm`. Setup menu: Tools > Odysseyus > Set Up Helm. Play Mode verification: Tools > Odysseyus > Verify Ship Drive.
 
 Verified 2026-09-08: isolated drive simulation passed ahead (4.72 m/s), starboard and port yaw (+/-0.035 rad/s), neutral coasting (0.289 m/s after 30 s), and reverse (-2.56 m/s). Final tilt was 0.11 degrees. Runtime entry/exit and camera gating passed with exactly one active camera; both helm FPS and chase-camera screenshots were inspected. Keyboard handling feel still needs a human playthrough.
 Helm chase camera update: mouse orbits around the moving ship; scroll zooms between 45 and 140 m, elevation limited to 12-75 degrees. Orbit is remembered across Tab toggles. Wheel visual rotation corrected: positive/starboard input turns clockwise when viewed from the helm.
+Model update: Odysseyus_Ship_v07.fbx imported; scene vessel is Odysseyus v07. Existing materials and 410 mesh colliders retained. Helm standing point moved +2 m on local X to (-11.25, 10.825, 0), matching the relocated console. Physics body, ocean dry volume, FPS support and orbit camera references were transferred.
+

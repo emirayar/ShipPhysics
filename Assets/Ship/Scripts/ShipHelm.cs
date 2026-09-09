@@ -10,6 +10,14 @@ public sealed class ShipHelm : MonoBehaviour
     public Transform wheel;
     public Transform[] wheelParts;
     public Camera chaseCamera;
+    [Header("Visual wheel (does not change ship steering)")]
+    [Min(1)] public float wheelVisualMaxAngle=270f;
+    [Header("Cinemachine helm view")]
+    [Range(35,90)] public float helmFieldOfView=58f;
+    public Vector3 helmViewOffset=new Vector3(0,-.12f,.18f);
+    public float helmViewPitch=12f;
+    [Min(0)] public float cameraBlendDuration=.65f;
+    public ShipCameraRig CameraRig { get; private set; }
     public Vector3 standingPosition=new Vector3(-13.25f,10.825f,0);
     public Vector3 cameraOffset=new Vector3(55,28,22);
     public Vector3 cameraTarget=new Vector3(-8,4,0);
@@ -41,6 +49,8 @@ public sealed class ShipHelm : MonoBehaviour
             wheelPositions[i]=ship.transform.InverseTransformPoint(wheelParts[i].position);
             wheelRotations[i]=Quaternion.Inverse(ship.transform.rotation)*wheelParts[i].rotation;
         }
+        CameraRig=gameObject.AddComponent<ShipCameraRig>();
+        CameraRig.Initialize(this);
         SetThirdPerson(false);
     }
     public bool Enter()
@@ -74,6 +84,7 @@ public sealed class ShipHelm : MonoBehaviour
         if(!IsHelming) return;
         if(keyboard.tabKey.wasPressedThisFrame) SetThirdPerson(!ThirdPerson);
         bool active=Cursor.lockState==CursorLockMode.Locked && Application.isFocused;
+        if(active && keyboard.spaceKey.wasPressedThisFrame) drive.CenterRudder();
         drive.SetInput(active?((keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0)):0,
             active?((keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0)):0);
         if(active && ThirdPerson && Mouse.current!=null)
@@ -90,13 +101,16 @@ public sealed class ShipHelm : MonoBehaviour
     {
         ThirdPerson=IsHelming && value;
         if(ThirdPerson) UpdateCamera(true);
-        if(chaseCamera) chaseCamera.gameObject.SetActive(ThirdPerson);
-        if(player && player.playerCamera) player.playerCamera.gameObject.SetActive(!ThirdPerson);
+        if(!CameraRig)
+        {
+            if(chaseCamera) chaseCamera.gameObject.SetActive(ThirdPerson);
+            if(player && player.playerCamera) player.playerCamera.gameObject.SetActive(!ThirdPerson);
+        }
     }
     void LateUpdate()
     {
         if(ThirdPerson) UpdateCamera(false);
-        Quaternion turn=Quaternion.AngleAxis(drive.Rudder*65,Vector3.right);
+        Quaternion turn=Quaternion.AngleAxis(drive.Rudder*wheelVisualMaxAngle,Vector3.right);
         for(int i=0;i<wheelParts.Length;i++)
             wheelParts[i].SetPositionAndRotation(ship.transform.TransformPoint(wheelCenter+turn*(wheelPositions[i]-wheelCenter)),
                 ship.transform.rotation*turn*wheelRotations[i]);
