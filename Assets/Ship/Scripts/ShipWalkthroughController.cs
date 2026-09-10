@@ -1,14 +1,15 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(200), RequireComponent(typeof(CharacterController))]
 public sealed class ShipWalkthroughController : MonoBehaviour
 {
     public Camera playerCamera;
+    public ShipInput Controls { get; private set; }
     public ShipHelm helm;
     public float walkSpeed = 3.2f;
     public float sprintSpeed = 5.5f;
     public float sensitivity = 0.12f;
+    public float gamepadLookSpeed=120f;
     public OdysseyusOcean ocean;
     public float swimSpeed = 2.8f;
     public ShipMotionProxy shipPlatform;
@@ -27,6 +28,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        Controls=GetComponent<ShipInput>();
         spawn = transform.position;
         spawnRotation = transform.rotation;
         if(shipPlatform)
@@ -41,13 +43,11 @@ public sealed class ShipWalkthroughController : MonoBehaviour
     {
         if(ladder && ladder.IsClimbing) ladder.Carry();
         else if(helm && helm.IsHelming) helm.PlacePlayer(); else CarryWithShip();
-        var keyboard = Keyboard.current;
-        var mouse = Mouse.current;
-        if (keyboard == null || mouse == null) return;
-        if (keyboard.escapeKey.wasPressedThisFrame) UnlockCursor();
-        if (mouse.leftButton.wasPressedThisFrame) LockCursor();
-        if (keyboard.rKey.wasPressedThisFrame || transform.position.y < (ocean ? ocean.SeaLevel-ocean.waterDepth-10f : -5f)) ResetPosition();
-        if (keyboard.f6Key.wasPressedThisFrame && ocean)
+        if(!Controls || !Controls.RuntimeActions)return;
+        if (Controls.ReleaseCursor.WasPressedThisFrame()) { if(Controls.GamepadPause && Cursor.lockState!=CursorLockMode.Locked)LockCursor();else UnlockCursor(); }
+        if (Controls.Resume.WasPressedThisFrame()) LockCursor();
+        if (Controls.ResetPlayer.WasPressedThisFrame() || transform.position.y < (ocean ? ocean.SeaLevel-ocean.waterDepth-10f : -5f)) ResetPosition();
+        if (Controls.DiveTest.WasPressedThisFrame() && ocean)
         {
             if(ladder)ladder.Release();
             if(helm && helm.IsHelming) helm.Exit();
@@ -61,7 +61,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         }
         if (!overview && Cursor.lockState == CursorLockMode.Locked)
         {
-            Vector2 look = mouse.delta.ReadValue() * sensitivity;
+            Vector2 look = Controls.ReadLook(sensitivity,gamepadLookSpeed,Time.deltaTime);
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
             if(helm && helm.IsHelming)
@@ -72,16 +72,15 @@ public sealed class ShipWalkthroughController : MonoBehaviour
             }
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
-        if(helm && helm.IsHelming) { helm.HandleInput(keyboard); return; }
+        if(helm && helm.IsHelming) { helm.HandleInput(Controls); return; }
         Vector2 input = Vector2.zero;
         if (!overview && Cursor.lockState == CursorLockMode.Locked)
         {
-            input.x = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
-            input.y = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
+            input = Controls.Move.ReadValue<Vector2>();
         }
         input = Vector2.ClampMagnitude(input, 1f);
         bool wasClimbing=ladder && ladder.IsClimbing;
-        if(ladder && ladder.Step(this,input,playerCamera.transform.forward,keyboard.spaceKey.wasPressedThisFrame && Cursor.lockState==CursorLockMode.Locked,Time.deltaTime))
+        if(ladder && ladder.Step(this,input,playerCamera.transform.forward,Controls.Jump.WasPressedThisFrame() && Cursor.lockState==CursorLockMode.Locked,Time.deltaTime))
         {supported=false;inheritedVelocity=Vector3.zero;verticalSpeed=0;return;}
         if(wasClimbing){supported=false;verticalSpeed=0;if(shipPlatform.physicsHull.Body)inheritedVelocity=Vector3.ProjectOnPlane(shipPlatform.physicsHull.Body.GetPointVelocity(transform.position),Vector3.up);}
         bool swimming = ocean && ocean.IsWater(transform.position+Vector3.up*.8f);
@@ -93,15 +92,15 @@ public sealed class ShipWalkthroughController : MonoBehaviour
             Vector3 swim=(playerCamera.transform.forward*input.y+transform.right*input.x);
             if(Cursor.lockState==CursorLockMode.Locked)
             {
-                if(keyboard.spaceKey.isPressed) swim+=Vector3.up;
-                if(keyboard.leftCtrlKey.isPressed) swim+=Vector3.down;
+                if(Controls.SwimUp.IsPressed()) swim+=Vector3.up;
+                if(Controls.SwimDown.IsPressed()) swim+=Vector3.down;
             }
             controller.Move(Vector3.ClampMagnitude(swim,1)*swimSpeed*Time.deltaTime);
             return;
         }
         bool grounded=controller.isGrounded||supported;
         if (grounded && verticalSpeed < 0f) { verticalSpeed = -2f; inheritedVelocity=Vector3.zero; }
-        if (grounded && keyboard.spaceKey.wasPressedThisFrame && !overview && Cursor.lockState == CursorLockMode.Locked)
+        if (grounded && Controls.Jump.WasPressedThisFrame() && !overview && Cursor.lockState == CursorLockMode.Locked)
         {
             if(supported && shipPlatform.physicsHull.Body) inheritedVelocity=shipPlatform.physicsHull.Body.GetPointVelocity(transform.position);
             verticalSpeed = Mathf.Sqrt(2f * 9.81f * 0.6f)+inheritedVelocity.y;
@@ -109,7 +108,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
             supported=false;
         }
         verticalSpeed -= 9.81f * Time.deltaTime;
-        var velocity = (transform.right * input.x + transform.forward * input.y) * (keyboard.leftShiftKey.isPressed ? sprintSpeed : walkSpeed);
+        var velocity = (transform.right * input.x + transform.forward * input.y) * (Controls.Sprint.IsPressed() ? sprintSpeed : walkSpeed);
         velocity.y = verticalSpeed;
         var flags=controller.Move((velocity+inheritedVelocity) * Time.deltaTime);
         if((flags & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
@@ -186,6 +185,14 @@ public sealed class ShipWalkthroughController : MonoBehaviour
 
     void OnGUI()
     {
+        if(Controls && Controls.UsingGamepad)
+        {
+            GUI.Box(new Rect(16,16,720,100),helm && helm.IsHelming?"ODYSSEYUS / DÜMEN — KONTROLCÜ":"ODYSSEYUS / KONTROLCÜ");
+            GUI.Label(new Rect(28,42,695,22),helm && helm.IsHelming?"Sol çubuk: Gaz / Dümen · A/×: Merkezle · Y/△: Kamera · LB/RB: Zoom":"Sol çubuk: Hareket · Sağ çubuk: Bakış · L3: Koş · A/×: Zıpla / Yüksel · B/○: Dal");
+            GUI.Label(new Rect(28,64,695,22),"X/□: Etkileşim / Dümenden ayrıl · Start/Options: İmleci aç / Oyuna dön");
+            if(ladder && ladder.IsClimbing)GUI.Label(new Rect(28,86,695,22),"Merdiven: Sol çubuk + bakış · A/×: Bırak");
+            return;
+        }
         if(ladder && ladder.IsClimbing) GUI.Box(new Rect(Screen.width/2f-240,Screen.height-65,480,38),ladder.IsExiting?"GÜVERTE GEÇİŞİ · WASD: Hareket · Space: Bırak":"MERDİVEN · Bakış + W/S · A/D: Yan hareket · Kat çıkışına bakıp W · Space: Bırak");
         if(helm && helm.IsHelming)
         {

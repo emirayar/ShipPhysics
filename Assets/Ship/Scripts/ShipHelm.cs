@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(300)]
 public sealed class ShipHelm : MonoBehaviour
@@ -22,6 +21,7 @@ public sealed class ShipHelm : MonoBehaviour
     public Vector3 cameraOffset=new Vector3(55,28,22);
     public Vector3 cameraTarget=new Vector3(-8,4,0);
     public float orbitSensitivity=.18f;
+    public float gamepadOrbitSpeed=90f;
     public float zoomSensitivity=.025f;
     public float minimumCameraDistance=45f;
     public float maximumCameraDistance=140f;
@@ -57,6 +57,7 @@ public sealed class ShipHelm : MonoBehaviour
     {
         if(IsHelming || !CanEnter) return false;
         IsHelming=true;
+        player.Controls.SetHelming(true);
         lastShipRotation=ship.transform.rotation;
         player.BeginHelm();
         PlacePlayer();
@@ -67,7 +68,7 @@ public sealed class ShipHelm : MonoBehaviour
     public void Exit()
     {
         if(!IsHelming) return;
-        IsHelming=false;drive.SetInput(0,0);SetThirdPerson(false);
+        IsHelming=false;player.Controls.SetHelming(false);drive.SetInput(0,0);SetThirdPerson(false);
         player.EndHelm();
     }
     public void PlacePlayer()
@@ -79,22 +80,20 @@ public sealed class ShipHelm : MonoBehaviour
         if(facing.sqrMagnitude>.001f) player.transform.rotation=Quaternion.LookRotation(facing,Vector3.up);
         lastShipRotation=ship.transform.rotation;
     }
-    public void HandleInput(Keyboard keyboard)
+    public void HandleInput(ShipInput controls)
     {
-        if(!IsHelming) return;
-        if(keyboard.tabKey.wasPressedThisFrame) SetThirdPerson(!ThirdPerson);
+        if(!IsHelming)return;
         bool active=Cursor.lockState==CursorLockMode.Locked && Application.isFocused;
-        if(active && keyboard.spaceKey.wasPressedThisFrame) drive.CenterRudder();
-        drive.SetInput(active?((keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0)):0,
-            active?((keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0)):0);
-        if(active && ThirdPerson && Mouse.current!=null)
-            Orbit(Mouse.current.delta.ReadValue(),Mouse.current.scroll.ReadValue().y);
+        if(active && controls.ToggleCamera.WasPressedThisFrame())SetThirdPerson(!ThirdPerson);
+        if(active && controls.CenterRudder.WasPressedThisFrame())drive.CenterRudder();
+        drive.SetInput(active?controls.Throttle.ReadValue<float>():0,active?controls.Rudder.ReadValue<float>():0);
+        if(active && ThirdPerson)Orbit(controls.ReadLook(orbitSensitivity,gamepadOrbitSpeed,Time.deltaTime),controls.ReadZoom(Time.deltaTime),true);
     }
-    public void Orbit(Vector2 mouseDelta,float scroll)
+    public void Orbit(Vector2 mouseDelta,float scroll,bool degrees=false)
     {
         if(!ThirdPerson) return;
-        orbitYaw=Mathf.Repeat(orbitYaw+mouseDelta.x*orbitSensitivity,360);
-        orbitPitch=Mathf.Clamp(orbitPitch-mouseDelta.y*orbitSensitivity,12,75);
+        orbitYaw=Mathf.Repeat(orbitYaw+mouseDelta.x*(degrees?1:orbitSensitivity),360);
+        orbitPitch=Mathf.Clamp(orbitPitch-mouseDelta.y*(degrees?1:orbitSensitivity),12,75);
         orbitDistance=Mathf.Clamp(orbitDistance-scroll*zoomSensitivity,minimumCameraDistance,maximumCameraDistance);
     }
     public void SetThirdPerson(bool value)

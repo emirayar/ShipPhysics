@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(350)]
 public sealed class PlayerInteractor : MonoBehaviour
@@ -16,7 +15,12 @@ public sealed class PlayerInteractor : MonoBehaviour
         if(!player || !Application.isFocused || Cursor.lockState!=CursorLockMode.Locked)
         { SetTarget(null); return; }
         RefreshTarget();
-        if(Keyboard.current!=null && Keyboard.current.eKey.wasPressedThisFrame)
+        if(Target && Target.SupportsAdjustment && player.Controls)
+        {
+            float adjustment=player.Controls.ReadInstrumentAdjustment(Time.deltaTime);
+            if(Mathf.Abs(adjustment)>.0001f)Target.Adjust(adjustment);
+        }
+        if(player.Controls && player.Controls.Interact.WasPressedThisFrame())
         {
             if(Target) TryInteract();
             // Leaving an already occupied control is a cancellation, not a new interaction.
@@ -71,6 +75,11 @@ public sealed class PlayerInteractor : MonoBehaviour
         if(!player || !ViewCamera || !ViewCamera.isActiveAndEnabled || Cursor.lockState!=CursorLockMode.Locked ||
             (player.helm && player.helm.CameraRig && !player.helm.CameraRig.CanInteract)) return;
         GUI.Label(new Rect(Screen.width/2f-4,Screen.height/2f-10,16,20),"+");
-        if(Target) GUI.Box(new Rect(Screen.width/2f-125,Screen.height/2f+30,250,32),"E — "+Target.Label);
+        if(Target)
+        {
+            float width=Target.SupportsAdjustment?440:310;
+            string hint=Target.SupportsAdjustment?(player.Controls && player.Controls.UsingGamepad?"\nD-pad ↑/↓: çevir":"\nFare tekerleği: iki yöne çevir"):"";
+            GUI.Box(new Rect(Screen.width/2f-width/2,Screen.height/2f+30,width,hint.Length>0?52:32),(player.Controls && player.Controls.UsingGamepad?"X/□ — ":"E — ")+Target.Label+hint);
+        }
     }
 }

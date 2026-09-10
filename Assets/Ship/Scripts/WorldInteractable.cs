@@ -13,6 +13,8 @@ public class WorldInteractable : MonoBehaviour
     public virtual string Label => interactionLabel;
     public virtual bool CanInteract(PlayerInteractor actor) => isActiveAndEnabled;
     public virtual void Interact(PlayerInteractor actor) => onInteract.Invoke();
+    public virtual bool SupportsAdjustment => false;
+    public virtual void Adjust(float steps) { }
 
     void Awake()
     {

@@ -6,7 +6,7 @@ public static class ShipLadderSetup
  [MenuItem("Tools/Odysseyus/Setup Automatic Ladder")]
  public static void Setup() {
   var player=Object.FindFirstObjectByType<ShipWalkthroughController>();
-  var ship=GameObject.Find("Odysseyus v07");
+  var ship=Object.FindFirstObjectByType<ShipMotionProxy>().gameObject;
   var ladder=ship.GetComponent<ShipLadder>();
   if(!ladder) ladder=Undo.AddComponent<ShipLadder>(ship);
   Undo.RecordObject(ladder,"Setup ladder"); Undo.RecordObject(player,"Connect ladder");
@@ -27,17 +27,17 @@ public static class ShipLadderSetup
   System.Action<Vector3> place=pos=>{l.Release();cc.enabled=false;p.transform.position=s.TransformPoint(pos);cc.enabled=true;Physics.SyncTransforms();l.Step(p,Vector2.zero,s.right,false,1);};
   System.Action<Vector3> step=view=>{l.Step(p,Vector2.up,s.TransformDirection(view),false,.02f);};
   try {
-   place(new Vector3(-4,.025f,-2.8f));step(Vector3.right);check(!l.IsClimbing,"distance");
-   place(new Vector3(-3.25f,.025f,-2.8f));l.Step(p,Vector2.zero,s.right,false,.02f);check(!l.IsClimbing,"idle");
+   place(new Vector3(l.ladderCenter.x-1.15f,.025f,l.ladderCenter.z));step(Vector3.right);check(!l.IsClimbing,"distance");
+   place(new Vector3(l.ladderCenter.x-.4f,.025f,l.ladderCenter.z));l.Step(p,Vector2.zero,s.right,false,.02f);check(!l.IsClimbing,"idle");
    for(int end=0;end<2;end++) {
     int d=end==0?0:3;
-    place(new Vector3(-3.25f,l.deckHeights[d]+(end==0?.1f:-.1f),-2.8f));
+    place(new Vector3(l.ladderCenter.x-.4f,l.deckHeights[d]+(end==0?.1f:-.1f),l.ladderCenter.z));
     for(int i=0;i<50;i++)step(new Vector3(.6f,end==0?-.8f:.8f,0));
     Vector3 endpoint=s.InverseTransformPoint(p.transform.position);
-    check(l.IsClimbing && !l.IsExiting && Mathf.Abs(endpoint.x+3.25f)<.03f && Mathf.Abs(endpoint.y-l.deckHeights[d])<.04f,"endpoint stays manual "+d);
+    check(l.IsClimbing && !l.IsExiting && Mathf.Abs(endpoint.x-(l.ladderCenter.x-.4f))<.03f && Mathf.Abs(endpoint.y-l.deckHeights[d])<.04f,"endpoint stays manual "+d);
    }
    for(int deck=1;deck<=3;deck++) {
-    place(new Vector3(-3.25f,l.deckHeights[deck-1],-2.8f));
+    place(new Vector3(l.ladderCenter.x-.4f,l.deckHeights[deck-1],l.ladderCenter.z));
     for(int i=0;i<400 && s.InverseTransformPoint(p.transform.position).y<l.deckHeights[deck]-.12f;i++)step(new Vector3(.6f,.8f,0));
     check(Mathf.Abs(s.InverseTransformPoint(p.transform.position).y-l.deckHeights[deck])<.2f,"up "+deck);
     step(Vector3.left);
@@ -45,10 +45,10 @@ public static class ShipLadderSetup
     for(int i=0;i<30;i++)l.Step(p,Vector2.zero,-s.right,false,.02f);
     check(Vector3.Distance(s.InverseTransformPoint(p.transform.position),stopped)<.001f,"no automatic passage");
     for(int i=0;i<250 && l.IsClimbing;i++)step(Vector3.left);
-    check(!l.IsClimbing && s.InverseTransformPoint(p.transform.position).x<-5.8f,"exit "+deck);
+    check(!l.IsClimbing && s.InverseTransformPoint(p.transform.position).x<l.exitX+.15f,"exit "+deck);
    }
    for(int deck=2;deck>=0;deck--) {
-    place(new Vector3(-3.25f,l.deckHeights[deck+1],-2.8f));
+    place(new Vector3(l.ladderCenter.x-.4f,l.deckHeights[deck+1],l.ladderCenter.z));
     for(int i=0;i<400 && s.InverseTransformPoint(p.transform.position).y>l.deckHeights[deck]+.12f;i++)step(new Vector3(.6f,-.8f,0));
     check(Mathf.Abs(s.InverseTransformPoint(p.transform.position).y-l.deckHeights[deck])<.2f,"down "+deck);
     step(Vector3.left);
@@ -59,9 +59,9 @@ public static class ShipLadderSetup
     for(int i=0;i<4;i++)l.Step(p,Vector2.down,-s.right,false,.02f);
     check(s.InverseTransformPoint(p.transform.position).x>stopped.x+.04f,"reverse passage");
     for(int i=0;i<250 && l.IsClimbing;i++)step(Vector3.left);
-    check(!l.IsClimbing && s.InverseTransformPoint(p.transform.position).x<-5.8f,"down exit "+deck);
+    check(!l.IsClimbing && s.InverseTransformPoint(p.transform.position).x<l.exitX+.15f,"down exit "+deck);
    }
-   place(new Vector3(-3.25f,4.5f,-2.8f));step(Vector3.right);
+   place(new Vector3(l.ladderCenter.x-.4f,4.5f,l.ladderCenter.z));step(Vector3.right);
    float y=s.InverseTransformPoint(p.transform.position).y;
    l.Step(p,Vector2.down,s.right,false,.1f);
    check(s.InverseTransformPoint(p.transform.position).y<y && !l.IsExiting,"S reverse");
