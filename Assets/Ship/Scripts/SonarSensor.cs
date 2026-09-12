@@ -8,6 +8,13 @@ public sealed class SonarSensor : MonoBehaviour
     public MonoBehaviour returnSource;
     public OdysseyusOcean ocean;
     [Min(1)] public float range = 250;
+    [Tooltip("Maximum target depth in metres below the ocean's mean sea level. Independent of range and view zoom.")]
+    [Min(0)] public float maximumDetectionDepth = 30;
+    public void SetMaximumDetectionDepth(float metres)
+    {
+        maximumDetectionDepth = Mathf.Max(0, metres);
+        ResetReadings();
+    }
     [Range(10, 180)] public float sectorDegrees = 120;
     public bool fullCircle = true;
     public bool powered = true;
@@ -76,6 +83,7 @@ public sealed class SonarSensor : MonoBehaviour
         var ping = new SonarPing {
             origin = Origin, forward = Forward, right = Right, range = safeRange,
             halfAngle = HalfAngle, emittedAt = now,
+            seaLevel = ocean.SeaLevel, maximumDepth = Mathf.Max(0, maximumDetectionDepth),
             roundTripSeconds = LastRoundTripSeconds, vessel = vessel
         };
         returns.Clear();
@@ -87,9 +95,13 @@ public sealed class SonarSensor : MonoBehaviour
         {
             Vector3 delta = hit.position - ping.origin;
             float distance = delta.magnitude;
+            // Gate the acoustic return itself, including returns from future providers.
+            // Mean sea level keeps progression limits stable as waves and the vessel move.
+            float depth = ping.seaLevel - hit.position.y;
             float bearing = Mathf.Atan2(Vector3.Dot(delta, ping.right), Vector3.Dot(delta, ping.forward)) * Mathf.Rad2Deg;
             if (float.IsNaN(distance) || float.IsInfinity(distance) || float.IsNaN(hit.strength) ||
-                distance < .5f || distance > safeRange || Mathf.Abs(bearing) > ping.halfAngle || hit.strength <= 0) continue;
+                depth < 0 || depth > ping.maximumDepth || distance < .5f || distance > safeRange ||
+                Mathf.Abs(bearing) > ping.halfAngle || hit.strength <= 0) continue;
             pending.Add(new Echo {
                 position = hit.position, range = distance,
                 strength = Mathf.Clamp01(hit.strength) * Mathf.Lerp(1, .35f, distance / safeRange),

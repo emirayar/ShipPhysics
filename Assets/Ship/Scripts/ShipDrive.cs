@@ -43,6 +43,8 @@ public sealed class ShipDrive : MonoBehaviour
     {
         if(!buoyancy) buoyancy=GetComponent<ShipBuoyancy>();
         var body=GetComponent<Rigidbody>();
+        var boundary=GetComponent<OceanMapBoundary>();
+        if(boundary && boundary.isActiveAndEnabled && boundary.TryReturn(body)) return;
         Throttle=Mathf.MoveTowards(Throttle,EmergencyBrake?0:ThrottleHeld?heldThrottle:throttleInput,throttleResponse*dt);
         if(Mathf.Abs(steeringInput)>.001f)
         {
@@ -70,5 +72,7 @@ public sealed class ShipDrive : MonoBehaviour
         float targetYaw=Rudder*maximumTurnRate*Mathf.Deg2Rad*Mathf.Clamp(Speed/3f,-1,1);
         body.AddTorque(Vector3.up*(targetYaw-body.angularVelocity.y)*.8f,ForceMode.Acceleration);
     }
+    public void ResetAfterBoundaryReturn() { Throttle=Rudder=heldThrottle=throttleInput=steeringInput=0; ThrottleHeld=EmergencyBrake=IsRudderCentering=false; Speed=0; }
     void OnDisable() { SetInput(0,0);Throttle=Rudder=0;ThrottleHeld=EmergencyBrake=IsRudderCentering=false; }
 }
+

@@ -12,6 +12,12 @@ The v02 device uses its existing `Screen_Surface_Unity` mesh. `SonarScreen` supp
 
 ## Adding future contacts
 
+Starting depth capability is 30 m below `OdysseyusOcean.SeaLevel` (mean sea level, not the moving transducer or individual waves). A target exactly at the cap is accepted; deeper returns are rejected in `SonarSensor` before any echo is scheduled, for both modes and all return providers. The independent 250 m slant-range check still applies. The readout shows `DEPTH 30M`.
+
+Progression code should call `SonarSensor.SetMaximumDetectionDepth(metres)` to upgrade or change the cap. This clears pending and visible returns and starts a fresh ping, so an old return cannot bypass a newly lowered cap. `maximumDetectionDepth` is also exposed in the Inspector. `SonarPing.seaLevel` and `maximumDepth` let future providers optimize their own queries, but final enforcement remains in the sensor. There is no player control that bypasses the progression limit.
+
+Run `Tools > Odysseyus > Verify Sonar Depth Limit` in Edit Mode. The temporary-fixture verification covers 29.9/30/30.1/60 m targets in both modes, a 60 m upgrade, restoring the 30 m cap, the independent distance limit, and clearing pending deep returns; it removes all test objects afterward.
+
 Add `SonarTarget` to an actual underwater object. Optionally assign a `reflectionPoint` and adjust `reflectivity`. The included `SonarTargetSource` returns only enabled, reflective targets in water and excludes children of the vessel. The sensor then rejects out-of-range and out-of-sector returns, schedules their arrival, and stores echo snapshots. There are currently no targets in the saved scene.
 
 For a future terrain/raycast/acoustic simulation, implement `ISonarReturnSource.CollectReturns(SonarPing, List<SonarReturn>)` on a MonoBehaviour and assign it to `SonarSensor.returnSource`. Supply world positions and strengths. The display is unchanged. Do not modify the sonar model or create UI dots directly.

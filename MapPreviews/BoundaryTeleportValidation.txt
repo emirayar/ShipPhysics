@@ -1,0 +1,1 @@
+PASS: 8060 checks. Eight edges/corners; no time trigger; inward teleport; stopped body; passenger position and controller state.

@@ -96,6 +96,7 @@ MonoBehaviour:
   returnSource: {fileID: 7114240886800929844}
   ocean: {fileID: 0}
   range: 250
+  maximumDetectionDepth: 30
   sectorDegrees: 120
   fullCircle: 1
   powered: 1

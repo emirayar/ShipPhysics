@@ -150,6 +150,18 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         }
     }
 
+    public void TeleportWithShip(Vector3 oldPosition,Quaternion oldRotation,Vector3 newPosition,Quaternion newRotation)
+    {
+        Vector3 local=Quaternion.Inverse(oldRotation)*(transform.position-oldPosition);
+        bool attached=supported||(helm&&helm.IsHelming)||(ladder&&ladder.IsClimbing);
+        bool nearDeck=new Bounds(new Vector3(0,6,0),new Vector3(80,28,24)).Contains(local)&&(!ocean||!ocean.IsWater(transform.position+Vector3.up*.8f));
+        if(!attached&&!nearDeck)return;
+        var cc=GetComponent<CharacterController>();bool wasEnabled=cc.enabled;cc.enabled=false;
+        transform.SetPositionAndRotation(newPosition+newRotation*local,newRotation*Quaternion.Inverse(oldRotation)*transform.rotation);
+        cc.enabled=wasEnabled;platformAnchor=local;lastPlatformRotation=newRotation;inheritedVelocity=Vector3.zero;verticalSpeed=0;
+        if(helm)helm.NotifyBoundaryTeleport(newRotation);
+        if(ladder)ladder.NotifyBoundaryTeleport(newRotation);
+    }
     public void ResetPosition()
     {
         if(ladder)ladder.Release();

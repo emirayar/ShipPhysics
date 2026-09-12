@@ -25,6 +25,7 @@ public sealed class ShipLadder : MonoBehaviour
         return p.x<ladderCenter.x && ladderCenter.x-p.x<.46f &&
             Mathf.Abs(p.z-ladderCenter.z)<.53f && p.y>deckHeights[0]-.3f && p.y<deckHeights[3]+.3f;
     }
+    public void NotifyBoundaryTeleport(Quaternion rotation) => previousRotation=rotation;
     public void Carry()
     {
         if(!IsClimbing || !player)return;

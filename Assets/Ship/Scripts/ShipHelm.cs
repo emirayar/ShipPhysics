@@ -71,6 +71,11 @@ public sealed class ShipHelm : MonoBehaviour
         IsHelming=false;player.Controls.SetHelming(false);drive.SetInput(0,0);SetThirdPerson(false);
         player.EndHelm();
     }
+    public void NotifyBoundaryTeleport(Quaternion rotation)
+    {
+        lastShipRotation=rotation;
+        if(CameraRig)CameraRig.NotifyBoundaryTeleport();
+    }
     public void PlacePlayer()
     {
         var cc=player.GetComponent<CharacterController>();

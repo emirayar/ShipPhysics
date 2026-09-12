@@ -11,6 +11,7 @@ public struct SonarPing
 {
     public Vector3 origin, forward, right;
     public float range, halfAngle, emittedAt, roundTripSeconds;
+    public float seaLevel, maximumDepth;
     public Transform vessel;
 }
 

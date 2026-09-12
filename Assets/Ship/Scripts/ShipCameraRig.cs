@@ -60,6 +60,12 @@ public sealed class ShipCameraRig : MonoBehaviour
         HelmCamera.Priority=helm.IsHelming&&!helm.ThirdPerson?20:0;
         OrbitCamera.Priority=helm.ThirdPerson?20:0;
     }
+    public void NotifyBoundaryTeleport()
+    {
+        if(WalkCamera)WalkCamera.PreviousStateIsValid=false;
+        if(HelmCamera)HelmCamera.PreviousStateIsValid=false;
+        if(OrbitCamera)OrbitCamera.PreviousStateIsValid=false;
+    }
     void LateUpdate()
     {
         if(!helm || !Brain)return;

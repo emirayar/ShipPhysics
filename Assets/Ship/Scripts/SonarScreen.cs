@@ -68,7 +68,7 @@ public sealed class SonarScreen : MonoBehaviour
         {
             int heading = sampleHeading;
             string state = !online ? "OFFLINE" : Held ? "HOLD / SNAPSHOT" : sensor.PingCount == 0 ? "READY" : phase < 1 ? "RECEIVING" : "LISTENING";
-            string readout = state + sensor.range + ":" + count + ":" + heading + ":" + sensor.fullCircle+":"+zoom+":"+pan;
+            string readout = state + sensor.range + ":" + count + ":" + heading + ":" + sensor.fullCircle+":"+zoom+":"+pan+":"+sensor.maximumDetectionDepth;
             if (readout != lastReadout)
             {
                 Array.Clear(pixels, 0, pixels.Length);
@@ -80,6 +80,7 @@ public sealed class SonarScreen : MonoBehaviour
                 Text("ECHO " + count.ToString("00"), 212, 17, 2, 195);
                 Text("HDG " + heading.ToString("000"), 382, 17, 2, 195);
                 Text("RANGE "+Mathf.RoundToInt(sensor.range)+"M",18,49,1,140);
+                Text("DEPTH "+Mathf.RoundToInt(sensor.maximumDetectionDepth)+"M",212,49,1,140);
                 Text("ZOOM "+zoom.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"X",394,49,1,140);
                 if(sensor.fullCircle) {Text("PORT",20,192,1,130);Text("STBD",468,192,1,130);}
                 for (int i = 1; i <= 4; i++)
