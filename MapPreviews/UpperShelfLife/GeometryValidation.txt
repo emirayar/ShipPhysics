@@ -1,0 +1,1 @@
+PASS: saved meshes contain 82345 vertices raised more than 1 mm; maximum measured displacement 0,0668 m. Side preview rendered from actual geometry.

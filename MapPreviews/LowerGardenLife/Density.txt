@@ -1,0 +1,2 @@
+PASS: added 477 rocks including 46 large rocks. Shared 16 meshes, 2 LOD levels. 24m-wide central corridor clear by world bounds; mineral hosts reserved.
+Total lower rock objects: 1020

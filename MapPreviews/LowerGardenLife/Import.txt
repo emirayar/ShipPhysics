@@ -1,0 +1,80 @@
+PASS import
+LGL_FanCoral_01_LOD0 (1.28, 0.94, 0.14) triangles 2480
+LGL_FanCoral_01_LOD1 (1.28, 0.94, 0.14) triangles 1190
+LGL_FanCoral_02_LOD0 (1.34, 1.03, 0.14) triangles 3020
+LGL_FanCoral_02_LOD1 (1.34, 1.03, 0.14) triangles 1448
+LGL_FanCoral_03_LOD0 (1.31, 1.15, 0.15) triangles 3560
+LGL_FanCoral_03_LOD1 (1.31, 1.15, 0.15) triangles 1708
+LGL_TubeSponge_01_LOD0 (0.49, 0.85, 0.65) triangles 1440
+LGL_TubeSponge_01_LOD1 (0.49, 0.85, 0.65) triangles 690
+LGL_TubeSponge_02_LOD0 (0.60, 0.79, 0.81) triangles 1920
+LGL_TubeSponge_02_LOD1 (0.60, 0.79, 0.81) triangles 920
+LGL_TubeSponge_03_LOD0 (0.88, 0.91, 0.82) triangles 2400
+LGL_TubeSponge_03_LOD1 (0.88, 0.91, 0.82) triangles 1152
+LGL_FeatherColony_01_LOD0 (0.60, 0.90, 0.59) triangles 2700
+LGL_FeatherColony_01_LOD1 (0.60, 0.90, 0.59) triangles 1296
+LGL_FeatherColony_02_LOD0 (0.60, 1.04, 0.61) triangles 3600
+LGL_FeatherColony_02_LOD1 (0.60, 1.04, 0.60) triangles 1728
+LGL_FeatherColony_03_LOD0 (0.66, 1.05, 0.61) triangles 4500
+LGL_FeatherColony_03_LOD1 (0.66, 1.05, 0.60) triangles 2160
+LGL_CrownPolyp_01_LOD0 (0.65, 0.44, 0.68) triangles 3420
+LGL_CrownPolyp_01_LOD1 (0.64, 0.43, 0.68) triangles 1640
+LGL_CrownPolyp_02_LOD0 (0.67, 0.46, 0.79) triangles 5296
+LGL_CrownPolyp_02_LOD1 (0.67, 0.46, 0.78) triangles 2542
+LGL_CrownPolyp_03_LOD0 (0.81, 0.43, 0.78) triangles 7540
+LGL_CrownPolyp_03_LOD1 (0.81, 0.43, 0.78) triangles 3618
+LGL_LanternTunicate_01_LOD0 (0.47, 0.45, 0.64) triangles 1728
+LGL_LanternTunicate_01_LOD1 (0.47, 0.45, 0.63) triangles 828
+LGL_LanternTunicate_02_LOD0 (0.72, 0.42, 0.62) triangles 2160
+LGL_LanternTunicate_02_LOD1 (0.72, 0.42, 0.62) triangles 1036
+LGL_LanternTunicate_03_LOD0 (0.93, 0.38, 0.65) triangles 2592
+LGL_LanternTunicate_03_LOD1 (0.93, 0.38, 0.65) triangles 1244
+Lower rocks 543
+Basin boulder 208 Center: (47.71, -236.21, 100.16), Extents: (3.24, 1.30, 3.35)
+Basin boulder 209 Center: (79.60, -227.19, -73.98), Extents: (2.31, 0.96, 2.16)
+Basin boulder 210 Center: (-94.49, -222.59, 13.13), Extents: (0.65, 0.27, 0.64)
+Basin boulder 211 Center: (58.11, -236.83, 68.51), Extents: (2.02, 0.71, 1.85)
+Basin boulder 212 Center: (111.83, -219.46, -76.76), Extents: (2.34, 1.29, 2.38)
+Basin boulder 213 Center: (42.42, -233.38, -33.79), Extents: (2.36, 1.64, 2.53)
+Basin boulder 214 Center: (86.98, -227.84, 23.05), Extents: (1.30, 0.61, 1.12)
+Basin boulder 215 Center: (84.72, -228.30, -47.83), Extents: (2.68, 1.19, 2.63)
+Neralit crystal Center: (34.89, -237.46, -66.61), Extents: (0.23, 0.64, 0.24)
+Neralit crystal Center: (33.90, -237.79, -66.94), Extents: (0.32, 0.82, 0.29)
+Neralit crystal Center: (-37.67, -238.31, 52.61), Extents: (0.28, 1.01, 0.37)
+Neralit crystal Center: (-37.94, -238.37, 52.42), Extents: (0.22, 1.01, 0.28)
+Neralit crystal Center: (33.72, -237.77, -66.49), Extents: (0.24, 0.48, 0.27)
+Neralit crystal Center: (27.20, -233.10, 7.06), Extents: (0.31, 0.80, 0.35)
+Neralit crystal Center: (26.10, -233.31, 8.20), Extents: (0.29, 0.84, 0.28)
+Neralit crystal Center: (-36.26, -238.54, 53.14), Extents: (0.29, 0.60, 0.32)
+Neralit crystal Center: (-20.00, -241.24, -17.30), Extents: (0.29, 0.61, 0.34)
+Neralit crystal Center: (36.73, -237.47, -66.68), Extents: (0.29, 0.72, 0.32)
+Neralit crystal Center: (26.80, -233.25, 7.86), Extents: (0.35, 0.53, 0.28)
+Neralit crystal Center: (-39.38, -237.93, 52.05), Extents: (0.28, 0.75, 0.28)
+Neralit host rock Center: (35.05, -238.52, -67.03), Extents: (3.38, 1.80, 3.11)
+Neralit crystal Center: (-17.85, -241.32, -16.19), Extents: (0.26, 0.96, 0.41)
+Neralit crystal Center: (-18.71, -241.74, -17.18), Extents: (0.35, 0.91, 0.17)
+Neralit crystal Center: (27.96, -232.93, 6.87), Extents: (0.33, 0.83, 0.35)
+Neralit crystal Center: (33.95, -237.91, -67.68), Extents: (0.23, 0.87, 0.37)
+Neralit crystal Center: (-37.49, -238.04, 53.08), Extents: (0.28, 0.51, 0.26)
+Neralit crystal Center: (-19.34, -241.75, -17.70), Extents: (0.26, 0.44, 0.30)
+Neralit crystal Center: (28.79, -232.86, 7.22), Extents: (0.27, 0.94, 0.38)
+Neralit crystal Center: (-18.63, -241.46, -17.09), Extents: (0.28, 0.74, 0.30)
+Neralit crystal Center: (35.77, -237.36, -67.12), Extents: (0.38, 0.67, 0.28)
+Neralit crystal Center: (-17.58, -241.13, -16.02), Extents: (0.31, 0.58, 0.31)
+Neralit crystal Center: (-20.49, -241.11, -16.87), Extents: (0.33, 0.95, 0.38)
+Neralit crystal Center: (35.24, -237.78, -66.44), Extents: (0.27, 0.80, 0.24)
+Neralit host rock Center: (-37.98, -239.00, 52.05), Extents: (3.11, 1.92, 3.56)
+Neralit crystal Center: (35.23, -237.43, -67.78), Extents: (0.28, 0.62, 0.21)
+Neralit crystal Center: (36.63, -237.28, -66.65), Extents: (0.30, 0.92, 0.23)
+Neralit crystal Center: (28.51, -232.51, 8.36), Extents: (0.24, 0.58, 0.24)
+Neralit crystal Center: (-17.56, -241.57, -17.78), Extents: (0.26, 0.61, 0.27)
+Neralit crystal Center: (25.33, -233.11, 6.86), Extents: (0.22, 0.65, 0.28)
+Neralit crystal Center: (-36.50, -238.14, 51.53), Extents: (0.19, 0.79, 0.25)
+Neralit crystal Center: (-38.32, -238.40, 52.79), Extents: (0.34, 0.95, 0.36)
+Neralit host rock Center: (27.07, -233.74, 8.12), Extents: (3.75, 2.06, 3.47)
+Neralit crystal Center: (27.62, -232.81, 9.05), Extents: (0.33, 0.73, 0.24)
+Neralit crystal Center: (26.68, -232.81, 7.96), Extents: (0.42, 0.98, 0.29)
+Neralit host rock Center: (-18.95, -242.29, -17.02), Extents: (2.38, 1.72, 2.87)
+Neralit crystal Center: (-18.15, -241.82, -17.71), Extents: (0.29, 0.99, 0.34)
+Neralit crystal Center: (-37.63, -237.85, 51.54), Extents: (0.29, 0.46, 0.31)
+Neralit crystal Center: (-39.43, -238.03, 51.54), Extents: (0.43, 0.93, 0.28)

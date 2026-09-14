@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4baff34abf0cc84eb0ea9df2d131fd1, type: 3}
+  m_Name: UpperShelfEcology
+  m_EditorClassIdentifier: Assembly-CSharp::Odysseyus.Ecology.ShelfLifeSettings
+  seed: 73129
+  chunkSize: 32
+  cellSize: 1.35
+  worldHalfSize: {x: 6000, y: 6000}
+  demoMin: {x: -115, y: -115}
+  demoMax: {x: 115, y: 115}
+  seaLevel: -1.5
+  maximumDepth: 100
+  regionScale: 105
+  patchScale: 17
+  barrenThreshold: 0.29
+  density: 0.85
+  speciesDensity: {x: 1, y: 1, z: 1, w: 1}
+  sedimentSuitability: {x: 0, y: 0, z: 0, w: 0}
+  maximumPerChunk: 100
+  visibleDistance: 65
+  cups:
+  - {fileID: 8486007557577859459, guid: b8ef668c523d0b548a7d6b3882571394, type: 3}
+  - {fileID: 590016639812879524, guid: 412aec3abb15832489de76e583fa0ad8, type: 3}
+  - {fileID: 7657762766386906662, guid: b9be15e587fbcf14195066fa04f8b094, type: 3}
+  branches:
+  - {fileID: 2880591882131734154, guid: f27279cd90dde6a43b36afff3579c6b7, type: 3}
+  - {fileID: 6897429355824663413, guid: 526ca388c161fd443a372d3cac3f4c70, type: 3}
+  - {fileID: 1772160571172326404, guid: 7a0f9ec1ff21b894c9e2132fffaf489b, type: 3}
+  crusts:
+  - {fileID: 7260545904803091122, guid: 550c360966457144bb39af66ae3752df, type: 3}
+  - {fileID: 7745398395792905388, guid: 33895e2f590ec0c488d2613b16b44d3a, type: 3}
+  - {fileID: 5266365986627371475, guid: 800e4718dc36845498733b21fd33b1f4, type: 3}
+  algae:
+  - {fileID: 3866021592566025687, guid: 67979d0af75e5a145b183d80178b6653, type: 3}
+  - {fileID: 8279066684849526562, guid: 9b37649212f8aa347a350cfcb04e202a, type: 3}
+  - {fileID: 4747380506460990766, guid: 0cce3cff5c651a14391dc94a687353a6, type: 3}
+  materials:
+  - {fileID: 2100000, guid: f7a155a65074bb14d91263fee4c0f216, type: 2}
+  - {fileID: 2100000, guid: 9e682ca6a0243e64aa8c62b0e6b94ec5, type: 2}
+  - {fileID: 2100000, guid: 6225fafad143c234d87e2368759de05e, type: 2}
+  - {fileID: 2100000, guid: 42ecf4d54bcfd464496f3bafeecc2f03, type: 2}
+  - {fileID: 2100000, guid: 6d72316992d29a549959e81a6ca0357e, type: 2}

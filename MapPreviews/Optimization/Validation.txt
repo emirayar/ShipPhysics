@@ -1,0 +1,1 @@
+PASS: 1285 watertight source shells; exposed top vertices and all sidewall triangles preserved exactly (4500274 rendered triangles); one synchronized host LOD per shell. 658 bush anchors supported. 1435 rock and 2614 life culling bindings valid; no new decoration colliders; visibility restored after Play Mode. 48 Neralit crystals retained. Saved v02.

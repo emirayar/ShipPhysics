@@ -1,0 +1,1 @@
+PASS: 124 actual mesh assets; 91765 displaced vertices; max physical rise 0,0668 m; 2570240 triangles in affected LOD meshes. Original meshes and gameplay colliders preserved.

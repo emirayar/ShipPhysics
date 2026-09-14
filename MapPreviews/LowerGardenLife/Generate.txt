@@ -1,0 +1,7 @@
+PASS
+Deposit 0: 12 surface-fitted crystals at (35.05, -237.01, -67.03)
+Deposit 1: 12 surface-fitted crystals at (-18.95, -240.78, -17.02)
+Deposit 2: 12 surface-fitted crystals at (27.07, -232.22, 8.12)
+Deposit 3: 12 surface-fitted crystals at (-37.98, -237.49, 52.05)
+Surface proxies 2249; barren cells 2200; rejected uneven footprints 2498
+Colonies 4200 (all on rock), families 208,574,1099,1133,1186; crystals 48; seed 91371

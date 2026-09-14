@@ -1,0 +1,4 @@
+PASS
+48 crystals checked against actual rock geometry. Maximum base offset 0,0459m; minimum exposed upper body 0,287m.
+1956 colony anchors on lower rock; 4 clustered deposits; no new colliders; no old active blue crystals.
+Garden preview focus (-66.60, -226.30, 41.23)

@@ -1,0 +1,1 @@
+PASS: 42 solid shells; 108376 boundary side quads; 1103740 triangles. Thickness 6.5-9.5 cm; buried lower surface. Original rock mesh restored.

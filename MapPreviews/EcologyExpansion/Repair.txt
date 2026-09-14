@@ -1,0 +1,1 @@
+PASS: separated point-contact patch junctions in 1285 shell meshes; surface positions preserved.

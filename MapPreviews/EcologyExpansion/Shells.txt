@@ -1,0 +1,1 @@
+PASS: upper 221/254, lower 1064/1181 rocks have solid raised shells. 12-18cm exposed thickness, buried lower surface, explicit sidewalls. 7362992 triangles.

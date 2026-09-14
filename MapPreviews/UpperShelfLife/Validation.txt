@@ -1,0 +1,1 @@
+PASS: no duplicate chunks; reversed chunk order and expanded world bounds retain placements; finite upper-shelf meshes, valid shaders, no ecology colliders, existing descent and 29 route samples clear. Previews rendered with temporary inspection light; light not saved.

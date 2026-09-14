@@ -1,0 +1,1 @@
+131 instances, 27 shared prototypes; LOD0 meshes and cloned shared materials identical across backends. Fixed rock background. Terrain position roundtrip max 0m. Original pose max tilt 42,38637deg, max X/Z scale difference 0,3064246. Exact pair retains full transforms. Upright trio uses yaw and shared X/Z width. No tree colliders. v02 was copied without modification.

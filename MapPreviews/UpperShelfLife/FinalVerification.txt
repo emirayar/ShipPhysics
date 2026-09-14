@@ -1,0 +1,4 @@
+System.Exception: Open or nonmanifold shell edge in Mineral shell 0
+  at CorallineShellBuilder.VerifyClosed () [0x001b6] in C:\Users\emira\ShipPhysics\Assets\Ship\Editor\CorallineShellBuilder.cs:29 
+  at CorallineShellBuilder.VerifyShells () [0x00018] in C:\Users\emira\ShipPhysics\Assets\Ship\Editor\CorallineShellBuilder.cs:17 
+  at ShellFinalVerification.Run () [0x0006f] in C:\Users\emira\ShipPhysics\Assets\Ship\Editor\ShellFinalVerification.cs:22 

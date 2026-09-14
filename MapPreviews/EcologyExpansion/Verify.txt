@@ -1,0 +1,1 @@
+PASS: 1285 closed shells (7362992 triangles), every mesh edge has two incident faces. 2000 bushes supported by actual rock/shell surfaces. Materials valid, lower emission enabled. No bush colliders. Temporary preview lighting restored.

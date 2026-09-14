@@ -1,0 +1,1 @@
+PASS: 1285 shells paired with host LOD0; rock LOD0 .008 -> .07. Exposed shell triangles 7362992 -> 4500274. Closed source assets preserved. 2614 life LODGroups .16/.025, shadows disabled. Upper chunks culled at 65m.

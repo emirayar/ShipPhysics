@@ -1,0 +1,6 @@
+Accurate upper-surface proxies: 1547
+PASS: 540 colonies, 540 on rock (100,0%), 1430744 triangles.
+Cups 202, branches 166, algae 172. Rock material configuration checked on 508 LOD renderers.
+Attached to solid shell tops: cups 171, branches 140, algae 152.
+46 populated chunks, 18 empty chunks, 21,7% macro barren area, 106 unsafe attachments rejected.
+Repeated chunk sampling identical. Generated content has no colliders. Previous scene saved before generation.

@@ -1,0 +1,1 @@
+PASS: 1285 closed shells; 818778 explicit boundary side faces; total thickness 0,1350-0,1950 m including buried base. Every shell topology edge has two incident triangles; point-contact patches remain separate.

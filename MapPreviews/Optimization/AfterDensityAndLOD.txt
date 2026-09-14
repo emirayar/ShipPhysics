@@ -1,0 +1,4 @@
+Editor Play Mode, 1280x720, identical views; frame time includes Editor overhead.
+Upper: median 50,27 ms; p95 58,12 ms; draws 0; triangles 1626248; main last 43,50 ms
+Lower: median 70,94 ms; p95 85,26 ms; draws 0; triangles 7893234; main last 62,96 ms
+COMPLETE
