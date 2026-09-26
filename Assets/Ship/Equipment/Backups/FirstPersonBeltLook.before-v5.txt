@@ -1,0 +1,19 @@
+using UnityEngine;
+// Runs after character look and before the Cinemachine camera copies the eye pose.
+[DefaultExecutionOrder(310)]
+public sealed class FirstPersonBeltLook : MonoBehaviour
+{
+    public ShipWalkthroughController player;
+    public float normalForward=.22f;
+    public float inspectForward=-.035f;
+    public float startPitch=45,fullPitch=70;
+    void LateUpdate(){UpdateEye();}
+    public void UpdateEye()
+    {
+        if(!player||!player.playerCamera)return;
+        var eye=player.playerCamera.transform;
+        float pitch=Mathf.Asin(Mathf.Clamp(-eye.forward.y,-1,1))*Mathf.Rad2Deg;
+        float amount=Mathf.SmoothStep(0,1,Mathf.InverseLerp(startPitch,fullPitch,pitch));
+        var position=eye.localPosition;position.z=Mathf.Lerp(normalForward,inspectForward,amount);position.z=Mathf.Lerp(position.z,.38f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(76,85,pitch)));eye.localPosition=position;
+    }
+}

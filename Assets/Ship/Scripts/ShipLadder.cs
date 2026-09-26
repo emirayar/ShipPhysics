@@ -9,6 +9,7 @@ public sealed class ShipLadder : MonoBehaviour
     public float sidewaysSpeed=.8f;
     public float sidewaysHalfWidth=.42f;
     public float exitSpeed=2f;
+    [Min(.35f)] public float climbStandOff=.62f;
     public float exitX=-5.95f;
     public bool IsClimbing { get; private set; }
     public bool IsExiting { get; private set; }
@@ -22,7 +23,7 @@ public sealed class ShipLadder : MonoBehaviour
     public bool Near(ShipWalkthroughController actor)
     {
         Vector3 p=ship.InverseTransformPoint(actor.transform.position);
-        return p.x<ladderCenter.x && ladderCenter.x-p.x<.46f &&
+        return p.x<ladderCenter.x && ladderCenter.x-p.x<climbStandOff+.18f &&
             Mathf.Abs(p.z-ladderCenter.z)<.53f && p.y>deckHeights[0]-.3f && p.y<deckHeights[3]+.3f;
     }
     public void Carry()
@@ -56,13 +57,19 @@ public sealed class ShipLadder : MonoBehaviour
             {
                 Vector3 desired=anchor+ship.InverseTransformDirection(motion);
                 desired.y=Mathf.MoveTowards(anchor.y,passageHeight,motion.magnitude);
-                desired.x=Mathf.Min(desired.x,ladderCenter.x-.35f);
+                desired.x=Mathf.Min(desired.x,ladderCenter.x-climbStandOff);
                 controller.Move(ship.TransformPoint(desired)-player.transform.position);
                 anchor=ship.InverseTransformPoint(player.transform.position);
                 if(anchor.x<=exitX+.09f)Release();
                 else if(Near(player) && Vector3.Dot(motion,ship.right)>0)IsExiting=false;
             }
             return true;
+        }
+        // Give the forward-offset first-person camera clearance from the rungs.
+        float safeX=ladderCenter.x-climbStandOff;
+        if(anchor.x>safeX){
+            controller.Move(ship.right*(Mathf.MoveTowards(anchor.x,safeX,exitSpeed*dt)-anchor.x));
+            anchor=ship.InverseTransformPoint(player.transform.position);
         }
         Vector3 localView=ship.InverseTransformDirection(view);
         int deck=NearestDeck(anchor.y);

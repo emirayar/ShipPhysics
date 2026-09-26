@@ -1,85 +1,95 @@
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 [DefaultExecutionOrder(350)]
 public sealed class PlayerInteractor : MonoBehaviour
 {
     public ShipWalkthroughController player;
     public float maximumDistance=3.5f;
     public LayerMask queryMask=~0;
-    public WorldInteractable Target { get; private set; }
+    public WorldInteractable Target {get;private set;}
+    public WorldInteractable AdjustmentTarget {get;private set;}
+    public bool AdjustmentActive => AdjustmentTarget;
     readonly RaycastHit[] hits=new RaycastHit[64];
-    public Camera ViewCamera => player && player.helm && player.helm.CameraRig ? player.helm.CameraRig.Output : player.playerCamera;
-
+    PlayerToolBelt belt;
+    public Camera ViewCamera => player && player.helm && player.helm.CameraRig ? player.helm.CameraRig.Output : player ? player.playerCamera : null;
+    void Awake(){belt=GetComponent<PlayerToolBelt>();}
     void LateUpdate()
     {
         if(!player || !Application.isFocused || Cursor.lockState!=CursorLockMode.Locked)
-        { SetTarget(null); return; }
+        {EndAdjustment();SetTarget(null);return;}
         RefreshTarget();
-        if(Target && Target.SupportsAdjustment && player.Controls)
-        {
-            float adjustment=player.Controls.ReadInstrumentAdjustment(Time.deltaTime);
-            if(Mathf.Abs(adjustment)>.0001f)Target.Adjust(adjustment);
-        }
+        bool consumed=AdjustmentActive;
+        if(AdjustmentTarget && Target!=AdjustmentTarget)EndAdjustment();
         if(player.Controls && player.Controls.Interact.WasPressedThisFrame())
         {
-            if(Target) TryInteract();
-            // Leaving an already occupied control is a cancellation, not a new interaction.
-            else if(player.helm && player.helm.IsHelming) player.helm.Exit();
+            if(Target)TryInteract();
+            else if(player.helm && player.helm.IsHelming)player.helm.Exit();
         }
+        consumed|=AdjustmentActive;
+        if(AdjustmentTarget && player.Controls)
+        {
+            float adjustment=player.Controls.ReadInstrumentAdjustment(Time.deltaTime);
+            var g=Gamepad.current;
+            if(g!=null){if(g.dpad.right.isPressed)adjustment+=6*Time.deltaTime;if(g.dpad.left.isPressed)adjustment-=6*Time.deltaTime;}
+            if(Mathf.Abs(adjustment)>.0001f)AdjustmentTarget.Adjust(adjustment);
+        }
+        if(!belt)belt=GetComponent<PlayerToolBelt>();
+        if(belt)belt.HandleInput(consumed);
     }
     public void RefreshTarget()
     {
-        if(!player || (player.ladder && player.ladder.IsClimbing) || !ViewCamera || !ViewCamera.isActiveAndEnabled ||
-            (player.helm && player.helm.CameraRig && !player.helm.CameraRig.CanInteract)) { SetTarget(null); return; }
-        var ray=ViewCamera.ViewportPointToRay(new Vector3(.5f,.5f));
-        // Origin at the eye prevents reaching through a wall inside the near clip plane.
-        ray.origin=ViewCamera.transform.position;
+        if(!player || (player.ladder&&player.ladder.IsClimbing) || !ViewCamera || !ViewCamera.isActiveAndEnabled ||
+          (player.helm&&player.helm.CameraRig&&!player.helm.CameraRig.CanInteract)){EndAdjustment();SetTarget(null);return;}
+        var ray=new Ray(ViewCamera.transform.position,ViewCamera.transform.forward);
         Physics.SyncTransforms();
         int count=Physics.RaycastNonAlloc(ray,hits,maximumDistance,queryMask,QueryTriggerInteraction.Ignore);
-        if(count==hits.Length) {SetTarget(null);return;}
+        if(count==hits.Length){SetTarget(null);return;}
         float nearest=float.MaxValue;Collider collider=null;
         for(int i=0;i<count;i++)
         {
             var hit=hits[i];
-            if(hit.collider.transform.IsChildOf(player.transform)) continue;
-            if(player.shipPlatform && player.shipPlatform.physicsHull &&
-                hit.collider.transform.IsChildOf(player.shipPlatform.physicsHull.transform)) continue;
-            if(hit.distance<nearest) { nearest=hit.distance;collider=hit.collider; }
+            // Physical belt slots are deliberate exceptions to ignoring the player's own body.
+            if(hit.collider.transform.IsChildOf(player.transform)&&!hit.collider.GetComponent<ToolBeltSlot>())continue;
+            if(player.shipPlatform&&player.shipPlatform.physicsHull&&hit.collider.transform.IsChildOf(player.shipPlatform.physicsHull.transform))continue;
+            if(hit.distance<nearest){nearest=hit.distance;collider=hit.collider;}
         }
         WorldInteractable target=null;
-        if(collider)
-        {
-            var surface=collider.GetComponent<InteractionSurface>();
-            target=surface ? surface.target : collider.GetComponentInParent<WorldInteractable>();
-        }
-        SetTarget(target && nearest<=target.interactionDistance && target.CanInteract(this) ? target : null);
+        if(collider){var surface=collider.GetComponent<InteractionSurface>();target=surface?surface.target:collider.GetComponentInParent<WorldInteractable>();}
+        SetTarget(target&&nearest<=target.interactionDistance&&target.CanInteract(this)?target:null);
     }
     public bool TryInteract()
     {
-        RefreshTarget();
-        if(!Target) return false;
-        Target.Interact(this);
-        SetTarget(null);
-        return true;
+        RefreshTarget();return ActivateTarget(Target);
     }
+    public bool ActivateTarget(WorldInteractable target)
+    {
+        if(!belt)belt=GetComponent<PlayerToolBelt>();
+        if((belt&&belt.IsPickingUp)||!target||!target.CanInteract(this))return false;
+        if(target.SupportsAdjustment)
+        {
+            if(AdjustmentTarget==target)EndAdjustment();else AdjustmentTarget=target;
+            return true;
+        }
+        EndAdjustment();target.Interact(this);SetTarget(null);return true;
+    }
+    public void EndAdjustment(){AdjustmentTarget=null;}
     void SetTarget(WorldInteractable target)
     {
-        if(Target==target) return;
-        if(Target) Target.SetHighlighted(false);
-        Target=target;
-        if(Target) Target.SetHighlighted(true);
+        if(Target==target)return;
+        if(Target)Target.SetHighlighted(false);Target=target;if(Target)Target.SetHighlighted(true);
     }
-    void OnDisable() => SetTarget(null);
+    void OnDisable(){EndAdjustment();SetTarget(null);}
     void OnGUI()
     {
-        if(!player || !ViewCamera || !ViewCamera.isActiveAndEnabled || Cursor.lockState!=CursorLockMode.Locked ||
-            (player.helm && player.helm.CameraRig && !player.helm.CameraRig.CanInteract)) return;
+        if(!player||!ViewCamera||!ViewCamera.isActiveAndEnabled||Cursor.lockState!=CursorLockMode.Locked||
+          (player.helm&&player.helm.CameraRig&&!player.helm.CameraRig.CanInteract))return;
         GUI.Label(new Rect(Screen.width/2f-4,Screen.height/2f-10,16,20),"+");
         if(Target)
         {
-            float width=Target.SupportsAdjustment?440:310;
-            string hint=Target.SupportsAdjustment?(player.Controls && player.Controls.UsingGamepad?"\nD-pad ↑/↓: çevir":"\nFare tekerleği: iki yöne çevir"):"";
-            GUI.Box(new Rect(Screen.width/2f-width/2,Screen.height/2f+30,width,hint.Length>0?52:32),(player.Controls && player.Controls.UsingGamepad?"X/□ — ":"E — ")+Target.Label+hint);
+            bool pad=player.Controls&&player.Controls.UsingGamepad;
+            string hint="";
+            if(Target.SupportsAdjustment)hint=AdjustmentActive?(pad?"\nD-pad ↑/→ + · ↓/← − · X/□: Bitir · Bakışı çevir: Çık":"\nFare tekerleği: Ayarla · E: Bitir · Bakışı çevir: Çık"):"\nAyarı başlat";
+            GUI.Box(new Rect(Screen.width/2f-270,Screen.height/2f+30,540,hint.Length>0?56:32),(pad?"X/□ — ":"E — ")+Target.Label+hint);
         }
     }
 }

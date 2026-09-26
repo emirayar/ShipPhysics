@@ -19,6 +19,8 @@ public sealed class ShipWalkthroughController : MonoBehaviour
     Vector3 platformAnchor, inheritedVelocity, localSpawn;
     Quaternion lastPlatformRotation, localSpawnRotation;
     public bool IsOnShip => supported;
+    public float LocomotionSpeed { get; private set; }
+    public bool IsSprinting { get; private set; }
     CharacterController controller;
     Vector3 spawn;
     Quaternion spawnRotation;
@@ -41,6 +43,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
 
     void LateUpdate()
     {
+        LocomotionSpeed=0;IsSprinting=false;
         if(ladder && ladder.IsClimbing) ladder.Carry();
         else if(helm && helm.IsHelming) helm.PlacePlayer(); else CarryWithShip();
         if(!Controls || !Controls.RuntimeActions)return;
@@ -63,7 +66,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         {
             Vector2 look = Controls.ReadLook(sensitivity,gamepadLookSpeed,Time.deltaTime);
             transform.Rotate(0f, look.x, 0f);
-            pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
+            pitch = Mathf.Clamp(pitch - look.y, -85f, 105f);
             if(helm && helm.IsHelming)
             {
                 float heading=Quaternion.LookRotation(Vector3.ProjectOnPlane(-helm.ship.transform.right,Vector3.up)).eulerAngles.y;
@@ -110,8 +113,15 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         verticalSpeed -= 9.81f * Time.deltaTime;
         var velocity = (transform.right * input.x + transform.forward * input.y) * (Controls.Sprint.IsPressed() ? sprintSpeed : walkSpeed);
         velocity.y = verticalSpeed;
+        var beforeMove=transform.position;
         var flags=controller.Move((velocity+inheritedVelocity) * Time.deltaTime);
         if((flags & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
+        if(grounded && input.sqrMagnitude>.001f)
+        {
+            var actual=Vector3.ProjectOnPlane((transform.position-beforeMove)/Mathf.Max(Time.deltaTime,.001f)-inheritedVelocity,Vector3.up);
+            LocomotionSpeed=Mathf.Min(actual.magnitude,sprintSpeed);
+            IsSprinting=Controls.Sprint.IsPressed()&&LocomotionSpeed>.1f;
+        }
         RefreshSupport();
     }
 
@@ -210,5 +220,3 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         GUI.Label(new Rect(28, 86, 600, 22), "Water: Space up / Ctrl down   F6: Dive test   R: Return to ship");
     }
 }
-
-

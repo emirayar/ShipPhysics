@@ -3,6 +3,7 @@ Shader "Odysseyus/Sonar Display"
     Properties
     {
         _OverlayTex("Readout", 2D) = "black" {}
+        _TerrainTex("Surface chart",2D)="black" {}
         _Brightness("Brightness", Range(.2,3)) = 1.2
         _SectorHalfAngle("Sector half angle", Float) = 1.0471976
         _PingRadius("Ping", Float) = -1
@@ -27,9 +28,12 @@ Shader "Odysseyus/Sonar Display"
             #pragma target 3.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_OverlayTex); SAMPLER(sampler_OverlayTex);
+            TEXTURE2D(_TerrainTex); SAMPLER(sampler_TerrainTex);
             CBUFFER_START(UnityPerMaterial)
                 float _Brightness, _SectorHalfAngle, _PingRadius, _DisplayTime, _Online;
                 float _EchoCount;
+                float _HasTerrain;
+                float4 _TerrainBounds, _ChartOrigin, _ChartAxes;
                 float _FullCircle, _Powered, _Zoom;
                 float4 _Pan;
                 float4 _Echoes[32];
@@ -58,6 +62,12 @@ Shader "Odysseyus/Sonar Display"
                 float spokes=Line(sin(angle*6)*radius,.0008);
                 float edge=Line(radius-.70,.0016)+(_FullCircle>.5?0:Line((abs(angle)-_SectorHalfAngle)*radius,.001));
                 float grid=(rings*.16+spokes*.08+edge*.25)*mask;
+                float2 world=_ChartOrigin.xy+(_ChartAxes.xy*p.x+_ChartAxes.zw*p.y)/.70*_ChartOrigin.z;
+                float2 terrainUV=(world-_TerrainBounds.xy)/(2*max(1,_TerrainBounds.z))+.5;
+                float4 terrain=SAMPLE_TEXTURE2D(_TerrainTex,sampler_TerrainTex,terrainUV);
+                float valid=_HasTerrain*terrain.b*step(0,terrainUV.x)*step(terrainUV.x,1)*step(0,terrainUV.y)*step(terrainUV.y,1)*step(terrain.r,_TerrainBounds.w);
+                float contour=Line(frac(terrain.r/25+.5)-.5,.035);
+                float terrainLight=valid*mask*((.12+.20*(1-saturate(terrain.r/max(1,_TerrainBounds.w))))*terrain.g+contour*.16);
                 float beam=0;
                 if(_PingRadius>=0 && _Online>.5)
                 {
@@ -82,7 +92,7 @@ Shader "Odysseyus/Sonar Display"
                 float scan=.94+.06*sin(uv.y*384*3.14159265);
                 float vignette=saturate(1-dot((uv-.5)*.85,(uv-.5)*.85));
                 float readout=SAMPLE_TEXTURE2D(_OverlayTex,sampler_OverlayTex,uv).r;
-                float luminance=(grid+beam+echoes*mask+ticks+boat*.8+rim*.18+readout*.82)*scan;
+                float luminance=(terrainLight+grid+beam+echoes*mask+ticks+boat*.8+rim*.18+readout*.82)*scan;
                 float3 color=float3(.003,.013,.011)+float3(.13,.9,.58)*luminance;
                 color+=float3(.012,.029,.021)*(grain-.35)*mask;
                 return half4(max(0,color)*vignette*_Brightness,1);

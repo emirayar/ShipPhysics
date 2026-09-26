@@ -1,0 +1,105 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+[DefaultExecutionOrder(300)]
+public sealed class PlayerToolBelt : MonoBehaviour
+{
+    public PlayerInteractor interactor;
+    public ToolBeltSlot[] slots=new ToolBeltSlot[4];
+    public GameObject character;
+    public AnimationClip poseClip;
+    public Transform flashlightHand,sampleHand,hammerHand,chiselHand,carryAnchor;
+    public Key equipKey=Key.Q;
+    [Range(.4f,1.5f)] public float carryDistance=.85f;
+    public Vector2 carryOffset=new Vector2(.035f,-.045f);
+    public CarryableItem Held {get;private set;}
+    public Tool HeldTool => Held as Tool;
+    public int SelectedSlot {get;private set;}=-1;
+    public bool Equipped => HeldTool&&Held.state==ToolState.Equipped;
+    public bool CanUseTools => interactor&&interactor.player&&!(interactor.player.helm&&interactor.player.helm.IsHelming)&&!(interactor.player.ladder&&interactor.player.ladder.IsClimbing);
+    readonly RaycastHit[] carryHits=new RaycastHit[32];
+    public bool PickUp(CarryableItem item)
+    {
+        if(!CanUseTools||!item||item.state!=ToolState.World)return false;
+        if(Held)DropHeld();
+        Held=item;Held.SetState(ToolState.Carried);UpdateVisuals();return true;
+    }
+    public bool Store(int index)
+    {
+        var tool=HeldTool;
+        if(!CanUseTools||index<0||index>=slots.Length||!slots[index]||slots[index].item||!tool||!tool.beltAttachable)return false;
+        slots[index].item=tool;Held=null;tool.SetState(ToolState.Belt);UpdateVisuals();return true;
+    }
+    public bool SelectSlot(int index)
+    {
+        if(!CanUseTools||interactor.AdjustmentActive||index<0||index>=slots.Length||!slots[index]||!slots[index].item)return false;
+        int free=-1;for(int i=0;i<slots.Length;i++)if(!slots[i].item){free=i;break;}
+        if(Held){if(free>=0&&HeldTool&&HeldTool.beltAttachable)Store(free);else DropHeld();}
+        Held=slots[index].item;slots[index].item=null;SelectedSlot=index;Held.SetState(ToolState.Carried);UpdateVisuals();return true;
+    }
+    public bool ToggleEquip()
+    {
+        if(!CanUseTools||interactor.AdjustmentActive||!HeldTool)return false;
+        Held.SetState(Equipped?ToolState.Carried:ToolState.Equipped);UpdateVisuals();return true;
+    }
+    public void DropHeld()
+    {
+        if(!Held)return;
+        var camera=interactor.ViewCamera.transform;
+        Vector3 forward=Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized;
+        if(forward.sqrMagnitude<.1f)forward=transform.forward;
+        Vector3 position=camera.position+forward*.65f-Vector3.up*.3f,velocity=Vector3.zero;
+        var p=interactor.player;
+        if(p.IsOnShip&&p.shipPlatform&&p.shipPlatform.physicsHull&&p.shipPlatform.physicsHull.Body)velocity=p.shipPlatform.physicsHull.Body.GetPointVelocity(camera.position);
+        if(Physics.Linecast(camera.position,position,out var hit,interactor.queryMask,QueryTriggerInteraction.Ignore)&&!hit.collider.transform.IsChildOf(transform))position=hit.point+hit.normal*.15f;
+        Held.Drop(position,Quaternion.LookRotation(forward),velocity);
+        if(Held.pickupCollider)foreach(var col in GetComponentsInChildren<Collider>())if(col!=Held.pickupCollider)Physics.IgnoreCollision(Held.pickupCollider,col,true);
+        Held=null;
+    }
+    public void HandleInput(bool gamepadConsumed)
+    {
+        if(!CanUseTools)return;
+        var k=Keyboard.current;var g=Gamepad.current;
+        if(!interactor.AdjustmentActive)
+        {
+            int index=-1;
+            if(k!=null){if(k.digit1Key.wasPressedThisFrame)index=0;else if(k.digit2Key.wasPressedThisFrame)index=1;else if(k.digit3Key.wasPressedThisFrame)index=2;else if(k.digit4Key.wasPressedThisFrame)index=3;}
+            if(g!=null&&!gamepadConsumed){if(g.dpad.up.wasPressedThisFrame)index=0;else if(g.dpad.right.wasPressedThisFrame)index=1;else if(g.dpad.down.wasPressedThisFrame)index=2;else if(g.dpad.left.wasPressedThisFrame)index=3;}
+            if(index>=0)SelectSlot(index);
+            if((k!=null&&k[equipKey].wasPressedThisFrame)||(g!=null&&g.buttonNorth.wasPressedThisFrame))ToggleEquip();
+            if((k!=null&&k.gKey.wasPressedThisFrame)||(g!=null&&g.rightStickButton.wasPressedThisFrame))DropHeld();
+            if(Equipped&&HeldTool.kind==StarterToolKind.Flashlight&&((k!=null&&k.fKey.wasPressedThisFrame)||(g!=null&&g.rightTrigger.wasPressedThisFrame)))HeldTool.switchedOn=!HeldTool.switchedOn;
+        }
+        UpdateVisuals();
+    }
+    void LateUpdate(){UpdateVisuals();}
+    public void UpdateVisuals()
+    {
+        foreach(var slot in slots)if(slot&&slot.item)slot.item.Follow(slot.transform,true);
+        if(!Held||!interactor.ViewCamera)return;
+        if(!Equipped)
+        {
+            var eye=interactor.ViewCamera.transform;
+            float distance=carryDistance;
+            int count=Physics.SphereCastNonAlloc(eye.position,.15f,eye.forward,carryHits,carryDistance,interactor.queryMask,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++){var hit=carryHits[i];if(hit.collider.transform.IsChildOf(transform)||hit.collider.GetComponentInParent<CarryableItem>()==Held)continue;
+                if(interactor.player.shipPlatform&&interactor.player.shipPlatform.physicsHull&&hit.collider.transform.IsChildOf(interactor.player.shipPlatform.physicsHull.transform))continue;
+                distance=Mathf.Min(distance,Mathf.Max(.3f,hit.distance-.1f));}
+            carryAnchor.SetPositionAndRotation(eye.TransformPoint(new Vector3(carryOffset.x,carryOffset.y,distance)),eye.rotation*(HeldTool?Quaternion.Euler(-90,0,0):Quaternion.identity));
+            Held.Follow(carryAnchor);return;
+        }
+        var first=HeldTool.kind==StarterToolKind.Flashlight?flashlightHand:HeldTool.kind==StarterToolKind.SampleContainer?sampleHand:hammerHand;
+        Held.Follow(first,false,HeldTool.kind==StarterToolKind.GeologySet?chiselHand:null);
+    }
+    void OnGUI()
+    {
+        if(!interactor||!interactor.player||Cursor.lockState!=CursorLockMode.Locked)return;
+        bool pad=interactor.player.Controls&&interactor.player.Controls.UsingGamepad;
+        string state=Held?Held.interactionLabel+(Equipped?" · KUŞANILDI":" · TAŞINIYOR — nişangâh önünde"):"Eller boş";
+        GUI.Box(new Rect(18,Screen.height-112,800,94),state);
+        string equip=Held&&!HeldTool?"Bu nesne yalnızca taşınabilir":pad?"Y/△: Kuşan / taşımaya dön":"Q: Kuşan / taşımaya dön";
+        GUI.Label(new Rect(28,Screen.height-86,780,22),equip+(pad?" · R3: Bırak · RT: Kuşanılmış fener":" · G: Bırak · F: Kuşanılmış fener"));
+        string text="";for(int i=0;i<slots.Length;i++)text+=(i+1)+": "+(slots[i]&&slots[i].item?slots[i].item.interactionLabel:"Boş")+"    ";
+        GUI.Label(new Rect(28,Screen.height-64,780,22),text);
+        GUI.Label(new Rect(28,Screen.height-42,780,22),interactor.AdjustmentActive?"SONAR AYARI · Yön tuşları kemeri değiştirmez":pad?"Kemer: ↑1 · →2 · ↓3 · ←4":"Kemer: 1–2–3–4 · Aşağı bakıp yuvaya yönel + E: Tak");
+    }
+}

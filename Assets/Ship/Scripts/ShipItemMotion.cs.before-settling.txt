@@ -1,0 +1,67 @@
+using UnityEngine;
+
+// The ship interior is a teleported kinematic proxy, so loose items need its pose delta.
+[DefaultExecutionOrder(150), RequireComponent(typeof(CarryableItem))]
+public sealed class ShipItemMotion : MonoBehaviour
+{
+    CarryableItem item;
+    ShipMotionProxy support;
+    Vector3 previousPosition;
+    Quaternion previousRotation;
+    Vector3 inheritedDropVelocity;
+    bool removeInheritedVelocity;
+    readonly RaycastHit[] hits=new RaycastHit[32];
+    public bool IsSupported => support;
+    void Awake(){item=GetComponent<CarryableItem>();}
+    public void Released(Vector3 inheritedVelocity)
+    {
+        support=null;
+        inheritedDropVelocity=inheritedVelocity;
+        removeInheritedVelocity=true;
+    }
+    void LateUpdate(){UpdateSupport();}
+    public void UpdateSupport()
+    {
+        if(!item)item=GetComponent<CarryableItem>();
+        if(item.state!=ToolState.World || !item.body || item.body.isKinematic ||
+           !item.pickupCollider || !item.pickupCollider.enabled)
+        {support=null;return;}
+        var body=item.body;
+        if(support)
+        {
+            var t=support.transform;
+            Quaternion delta=t.rotation*Quaternion.Inverse(previousRotation);
+            body.position=t.position+delta*(body.position-previousPosition);
+            body.rotation=delta*body.rotation;
+            body.linearVelocity=delta*body.linearVelocity;
+            body.angularVelocity=delta*body.angularVelocity;
+            Physics.SyncTransforms();
+        }
+        var bounds=item.pickupCollider.bounds;
+        Vector3 origin=new Vector3(bounds.center.x,bounds.min.y+.06f,bounds.center.z);
+        int count=Physics.RaycastNonAlloc(origin,Vector3.down,hits,.16f,~0,QueryTriggerInteraction.Ignore);
+        float nearest=float.MaxValue;
+        ShipMotionProxy found=null;
+        for(int i=0;i<count;i++)
+        {
+            var hit=hits[i];
+            if(hit.collider.transform.IsChildOf(transform) || hit.distance>=nearest)continue;
+            nearest=hit.distance;
+            found=hit.normal.y>.55f?hit.collider.GetComponentInParent<ShipMotionProxy>():null;
+        }
+        if(support && found!=support && support.physicsHull && support.physicsHull.Body)
+        {
+            inheritedDropVelocity=support.physicsHull.Body.GetPointVelocity(body.position);
+            body.linearVelocity+=inheritedDropVelocity;
+            removeInheritedVelocity=true;
+        }
+        if(!support && found && removeInheritedVelocity)
+        {
+            body.linearVelocity-=inheritedDropVelocity;
+            removeInheritedVelocity=false;
+        }
+        support=found;
+        if(support){previousPosition=support.transform.position;previousRotation=support.transform.rotation;}
+    }
+    void OnDisable(){support=null;}
+}

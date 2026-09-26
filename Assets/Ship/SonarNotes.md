@@ -1,5 +1,19 @@
 # Sonar screen and return pipeline
 
+## 2026-09-25: upper-surface bathymetry
+
+The current checkout no longer has the previous point-target maximumDetectionDepth gate. This change preserves that current point-target behavior and adds an independent terrain layer capped at 350 m below mean sea level (SeaLevel=-1.5 means world Y >= -351.5). The 250 m chart radius is horizontal; terrain is not rejected merely because its slant distance exceeds 250 m.
+
+The scene's SonarBathymetry component explicitly references the 25 Upper_ colliders under Odysseyus World V02, excluding all Middle_ cave/tunnel colliders, ship and legacy seabed. It samples the first top-down hit on those surfaces. This is a topographic chart approximation, not a physical acoustic occlusion/multipath model. Depth tone and 25 m contours are drawn behind existing point returns. Existing target detection is unchanged.
+
+The 128x128 local map covers twice the sensor range and updates in two-row batches, then publishes atomically and waits at least one ping interval. No partial map is displayed. World coordinates are projected using live ship-relative heading; zoom, pan and sector masking share the existing shader projection. HOLD pauses sampling and freezes projection; power-off blanks the display and stops sampling. A chart refresh takes 64 active frames plus the scan interval; fast movement can temporarily reach the edge of the previous scan. Terrain edits are picked up by subsequent scans. Changing the upper/cave partition requires updating the explicit collider list.
+
+maximumDepth on SonarBathymetry supports later upgrades independently from point-target capabilities. No map samples deeper than the cap are displayed. Empty/unassigned surfaces remain blank. The scene retains all seven controls and the existing 360/forward modes.
+
+Backup: C:/Users/emira/Documents/ChatGPT/Odysseyus/work/sonar-backups/2026-09-25-before-terrain (34 files, SHA256 manifest, scene snapshot and RESTORE.txt).
+
+Verified 349/350 m acceptance, 351 m rejection, a 400 m upgrade, unassigned geometry exclusion, 25 upper-only colliders, shader binding, runtime samples, HOLD projection, live heading rotation and zoom/pan. Temporary test geometry removed. Older sections below document the earlier implementation and may describe depth gates removed before this update.
+
 The v02 device uses its existing `Screen_Surface_Unity` mesh. `SonarScreen` supports a full 360-degree view and the original forward-looking acoustic sector, with range rings, outgoing range sweep, fading returns, live vessel heading, and instrument readouts. It has no demo targets or random contacts. Background grain is cosmetic only.
 
 ## Scene wiring

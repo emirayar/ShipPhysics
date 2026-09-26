@@ -1,0 +1,52 @@
+using UnityEngine;
+public enum ToolState { World, Carried, Belt, Equipped }
+public enum StarterToolKind { Flashlight, SampleContainer, GeologySet }
+public sealed class Tool : WorldInteractable
+{
+    public StarterToolKind kind;
+    public bool beltAttachable = true;
+    public ToolState state = ToolState.World;
+    public Transform primary, secondary;
+    public Vector3 dockPosition, secondaryDockPosition;
+    public Quaternion dockRotation = Quaternion.identity, secondaryDockRotation = Quaternion.identity;
+    public Rigidbody body;
+    public Collider pickupCollider;
+    public bool switchedOn;
+    public Light beam;
+    public override string Label => interactionLabel + " — taşı";
+    public override bool CanInteract(PlayerInteractor actor) => base.CanInteract(actor) && state == ToolState.World && actor.GetComponent<PlayerToolBelt>();
+    public override void Interact(PlayerInteractor actor) => actor.GetComponent<PlayerToolBelt>().PickUp(this);
+    public void SetState(ToolState value)
+    {
+        state=value;
+        if(body) { body.isKinematic=value!=ToolState.World; body.useGravity=value==ToolState.World; }
+        if(pickupCollider)pickupCollider.enabled=value==ToolState.World;
+        if(beam)beam.enabled=value==ToolState.Equipped && switchedOn;
+    }
+    public void Follow(Transform anchor, bool docked, Transform secondAnchor=null)
+    {
+        transform.SetParent(anchor, false);
+        transform.localPosition=Vector3.zero;transform.localRotation=Quaternion.identity;
+        var scale=anchor.lossyScale;
+        transform.localScale=new Vector3(1/scale.x,1/scale.y,1/scale.z);
+        primary.localScale=Vector3.one*100;
+        primary.localPosition=docked?dockPosition:Vector3.zero;
+        primary.localRotation=docked?dockRotation:Quaternion.identity;
+        if(secondary)
+        {
+            secondary.localScale=Vector3.one*100;
+            if(secondAnchor)secondary.SetPositionAndRotation(secondAnchor.position,secondAnchor.rotation);
+            else {secondary.localPosition=docked?secondaryDockPosition:new Vector3(.075f,0,0);secondary.localRotation=docked?secondaryDockRotation:Quaternion.identity;}
+        }
+        if(beam)beam.enabled=state==ToolState.Equipped && switchedOn;
+    }
+    public void Drop(Vector3 position, Quaternion rotation, Vector3 velocity)
+    {
+        transform.SetParent(null,true);transform.localScale=Vector3.one;
+        transform.SetPositionAndRotation(position,rotation);
+        primary.localPosition=Vector3.zero;primary.localRotation=Quaternion.Euler(-90,0,0);primary.localScale=Vector3.one*100;
+        if(secondary){secondary.localPosition=Vector3.right*.085f;secondary.localRotation=primary.localRotation;secondary.localScale=Vector3.one*100;}
+        SetState(ToolState.World);
+        if(body){body.linearVelocity=velocity;body.angularVelocity=Vector3.zero;}
+    }
+}

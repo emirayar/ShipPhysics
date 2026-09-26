@@ -6,6 +6,8 @@ public sealed class SonarScreen : MonoBehaviour
 {
     public SonarSensor sensor;
     public Renderer screenRenderer;
+    public SonarBathymetry bathymetry;
+    Vector3 chartOrigin, chartForward, chartRight;
     [Range(.2f, 3)] public float brightness = 1.2f;
     [Range(1,4)] public float zoom = 1;
     public Vector2 pan;
@@ -45,6 +47,7 @@ public sealed class SonarScreen : MonoBehaviour
         int count = 0;
         float safeRange = Mathf.Max(1, sensor.range);
         if(!Held) {
+        chartOrigin=sensor.Origin;chartForward=sensor.Forward;chartRight=sensor.Right;
         foreach (var echo in sensor.Echoes)
         {
             Vector3 delta = echo.position - sensor.Origin;
@@ -75,11 +78,12 @@ public sealed class SonarScreen : MonoBehaviour
                 Text(sensor.fullCircle?"SR-01 / 360 SONAR":"SR-01 / FWD SONAR", 18, 354, 2, 215);
                 Text(online ? "ACTIVE" : "STANDBY", 408, 356, 1, 195);
                 Text(state, 18, 331, 1, 150);
-                Text(count == 0 ? "NO RETURNS" : "RETURNS", 394, 331, 1, 150);
+                Text(bathymetry ? "BATHY / ECHO" : count == 0 ? "NO RETURNS" : "RETURNS", 394, 331, 1, 150);
                 Text("VIEW " + Mathf.RoundToInt(sensor.range/zoom) + "M", 18, 17, 2, 215);
                 Text("ECHO " + count.ToString("00"), 212, 17, 2, 195);
                 Text("HDG " + heading.ToString("000"), 382, 17, 2, 195);
                 Text("RANGE "+Mathf.RoundToInt(sensor.range)+"M",18,49,1,140);
+                if(bathymetry)Text("DEPTH "+Mathf.RoundToInt(bathymetry.maximumDepth)+"M",212,49,1,140);
                 Text("ZOOM "+zoom.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"X",394,49,1,140);
                 if(sensor.fullCircle) {Text("PORT",20,192,1,130);Text("STBD",468,192,1,130);}
                 for (int i = 1; i <= 4; i++)
@@ -94,6 +98,15 @@ public sealed class SonarScreen : MonoBehaviour
             nextReadout = now + .2f;
         }
         screenRenderer.GetPropertyBlock(properties);
+        bool chart=bathymetry && bathymetry.Map;
+        properties.SetFloat("_HasTerrain",chart?1:0);
+        if(chart)
+        {
+            properties.SetTexture("_TerrainTex",bathymetry.Map);
+            properties.SetVector("_TerrainBounds",new Vector4(bathymetry.MapCenter.x,bathymetry.MapCenter.z,bathymetry.MapRange,bathymetry.maximumDepth));
+            properties.SetVector("_ChartOrigin",new Vector4(chartOrigin.x,chartOrigin.z,sensor.range,0));
+            properties.SetVector("_ChartAxes",new Vector4(chartRight.x,chartRight.z,chartForward.x,chartForward.z));
+        }
         properties.SetTexture("_OverlayTex", overlay);
         properties.SetVectorArray("_Echoes", contacts);
         properties.SetFloat("_EchoCount", count);
