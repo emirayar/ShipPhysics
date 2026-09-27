@@ -26,11 +26,13 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
     Transform thighR,thighL,shinR,shinL,spine,chest;
     float heading,phase,movement,sprintBlend;
     float lastYaw,swayYaw,swayPitch,lastPitch;
+    float freeLeftTwist=60f,freeRightTwist=-60f;
     Vector3 smoothedRight,smoothedLeft,rightVelocity,leftVelocity;
     Quaternion[] blendedRotations;
     Vector3 rightPalmAxis,leftPalmAxis;
     Quaternion rightRestBasis,leftRestBasis;
     Quaternion smoothedRightRotation,smoothedLeftRotation;
+    bool inspectingBelt;
     bool ready;
     FirstPersonArmRig armRig;
     Transform Find(Transform root,string name){foreach(var t in root.GetComponentsInChildren<Transform>(true))if(t.name==name)return t;return null;}
@@ -66,8 +68,11 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
         shinR=Find(belt.character.transform,"Shin.R");shinL=Find(belt.character.transform,"Shin.L");
         spine=Find(belt.character.transform,"Spine");chest=Find(belt.character.transform,"Chest");
         heading=transform.eulerAngles.y;lastYaw=heading;
-        smoothedRight=idleRight;smoothedLeft=idleLeft;
-        smoothedRightRotation=Quaternion.Inverse(rightRestBasis);smoothedLeftRotation=Quaternion.Inverse(leftRestBasis);
+        var frame=belt.character.transform;
+        smoothedRight=frame.InverseTransformPoint(rightHand.position);
+        smoothedLeft=frame.InverseTransformPoint(leftHand.position);
+        smoothedRightRotation=Quaternion.Inverse(frame.rotation)*rightHand.rotation;
+        smoothedLeftRotation=Quaternion.Inverse(frame.rotation)*leftHand.rotation;
         armRig=arms.AddComponent<FirstPersonArmRig>();
         armRig.Initialize(rightUpper,rightForearm,rightHand,leftUpper,leftForearm,leftHand);
         ready=true;
@@ -90,10 +95,16 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
         foreach(var r in bodyArmRenderers)if(r)r.shadowCastingMode=ShadowCastingMode.On;
         float t=1-Mathf.Exp(-poseSpeed*Mathf.Max(0,dt));
         float yaw=transform.eulerAngles.y;
-        bool inspect=Vector3.Dot(eye.forward,Vector3.down)>.78f;
-        float turn=Mathf.DeltaAngle(heading,yaw);
-        if(!inspect){if(Mathf.Abs(turn)>8||movement>.1f)heading=Mathf.LerpAngle(heading,yaw,1-Mathf.Exp(-bodyTurnSpeed*dt));}
-        else if(Mathf.Abs(turn)>85)heading=yaw-Mathf.Sign(turn)*85;
+        float lookDownAngle=Mathf.Atan2(-eye.forward.y,Vector3.Dot(eye.forward,transform.forward))*Mathf.Rad2Deg;
+        // A narrow look-down mode preserves access to side pockets; the small dead band avoids toggling at the edge.
+        if(inspectingBelt){if(lookDownAngle<70f)inspectingBelt=false;}
+        else if(lookDownAngle>=75f)inspectingBelt=true;
+        if(!inspectingBelt)heading=yaw;
+        else
+        {
+            float turn=Mathf.DeltaAngle(heading,yaw);
+            if(Mathf.Abs(turn)>85f)heading=yaw-Mathf.Sign(turn)*85f;
+        }
         belt.character.transform.rotation=Quaternion.Euler(0,heading,0);
         movement=Mathf.Lerp(movement,move.magnitude,1-Mathf.Exp(-10*dt));
         sprintBlend=Mathf.Lerp(sprintBlend,sprint?1:0,1-Mathf.Exp(-7*dt));
@@ -118,6 +129,12 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
                 if(!belt.IsPickingUp && movement<.2f)
                     restCurl+=.018f*Mathf.Sin(Time.time*1.25f+i*.67f);
                 targetRotation=Quaternion.Slerp(rotations[0][i],rotations[bones[i].name.EndsWith(".R")?1:3][i],restCurl);
+            }
+            if(finger&&!unusedHand&&bones[i].name.EndsWith(".R")&&!bones[i].name.StartsWith("Thumb"))
+            {
+                // Slightly relax the authored grip; keep the approved wrist and thumb placement.
+                float clearance=belt.HeldTool.kind==StarterToolKind.Flashlight?.025f:.018f;
+                targetRotation=Quaternion.Slerp(targetRotation,rotations[0][i],clearance);
             }
             if(belt.IsPickingUp && bones[i].name.EndsWith(".R") &&
                 (bones[i].name.StartsWith("Index")||bones[i].name.StartsWith("Middle")||bones[i].name.StartsWith("Ring")||bones[i].name.StartsWith("Little")||bones[i].name.StartsWith("Thumb")))
@@ -180,6 +197,10 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
         var body=belt.character.transform;
         right=Vector3.Lerp(right,eye.InverseTransformPoint(body.position+body.right*.34f+Vector3.up*1.08f+body.forward*.22f),inspection);
         left=Vector3.Lerp(left,eye.InverseTransformPoint(body.position-body.right*.34f+Vector3.up*1.08f+body.forward*.22f),inspection);
+        // During belt inspection, lower position and rotation together rather than twisting the wrist with the camera.
+        float inspectPitch=Mathf.Max(0,pitch-55)*inspection;
+        rightRotation=Quaternion.Euler(-inspectPitch,0,0)*rightRotation;
+        leftRotation=Quaternion.Euler(-inspectPitch,0,0)*leftRotation;
         ToWrist(rightHand,rightSocket,ref right,ref rightRotation);
         ToWrist(leftHand,leftSocket,ref left,ref leftRotation);
         if(!belt.Equipped)
@@ -195,22 +216,63 @@ public sealed class FirstPersonEquipmentPose : MonoBehaviour
             right=Vector3.Lerp(restR,right,reach);left=restL;
             rightRotation=Quaternion.Slerp(restRotR,rightRotation,reach);leftRotation=restRotL;
         }
-        smoothedRight=Vector3.SmoothDamp(smoothedRight,right,ref rightVelocity,.075f,10,dt);smoothedLeft=Vector3.SmoothDamp(smoothedLeft,left,ref leftVelocity,.075f,10,dt);
-        smoothedRightRotation=Quaternion.Slerp(smoothedRightRotation,rightRotation,t);smoothedLeftRotation=Quaternion.Slerp(smoothedLeftRotation,leftRotation,t);
+        // Cache and smooth in the body frame. Rotating the camera must not rotate last frame's resting hands.
+        if(!belt.Equipped&&!belt.IsPickingUp)bob=Vector3.zero;
+        Vector3 worldR=ClampReach(rightUpper,rightForearm,rightHand,eye.TransformPoint(right+bob));
+        Vector3 worldL=ClampReach(leftUpper,leftForearm,leftHand,eye.TransformPoint(left+bob));
+        Vector3 targetR=body.InverseTransformPoint(worldR),targetL=body.InverseTransformPoint(worldL);
+        Quaternion rotationR=Quaternion.Inverse(body.rotation)*eye.rotation*rightRotation;
+        Quaternion rotationL=Quaternion.Inverse(body.rotation)*eye.rotation*leftRotation;
+        smoothedRight=Vector3.SmoothDamp(smoothedRight,targetR,ref rightVelocity,.075f,10,dt);
+        smoothedLeft=Vector3.SmoothDamp(smoothedLeft,targetL,ref leftVelocity,.075f,10,dt);
+        smoothedRightRotation=Quaternion.Slerp(smoothedRightRotation,rotationR,t);
+        smoothedLeftRotation=Quaternion.Slerp(smoothedLeftRotation,rotationL,t);
         if(armRig&&armRig.IsReady)
-            armRig.Solve(eye.TransformPoint(smoothedRight+bob),eye.rotation*smoothedRightRotation,
-                eye.TransformPoint(smoothedLeft+bob),eye.rotation*smoothedLeftRotation,
+            armRig.Solve(ClampReach(rightUpper,rightForearm,rightHand,body.TransformPoint(smoothedRight)),body.rotation*smoothedRightRotation,
+                ClampReach(leftUpper,leftForearm,leftHand,body.TransformPoint(smoothedLeft)),body.rotation*smoothedLeftRotation,
                 body.position+body.right*.40f+Vector3.up*1.20f,body.position-body.right*.40f+Vector3.up*1.20f,dt);
-        if(!belt.Equipped)LimitWrist(rightForearm,rightHand,rightPalmAxis);
-        if(!belt.Equipped)LimitWrist(leftForearm,leftHand,leftPalmAxis);
+        if(!belt.Equipped || belt.HeldTool.kind==StarterToolKind.SampleContainer)
+            LimitWrist(rightForearm,rightHand,rightPalmAxis);
+        if(!belt.Equipped || belt.HeldTool.kind==StarterToolKind.Flashlight)
+            LimitWrist(leftForearm,leftHand,leftPalmAxis);
+        else LimitWrist(leftForearm,leftHand,leftPalmAxis,32f);
+        if(belt.Equipped && belt.HeldTool.kind==StarterToolKind.Flashlight)
+            DistributeFreeArmTwist(leftUpper,leftForearm,leftHand,ref freeLeftTwist);
+        else if(belt.Equipped && belt.HeldTool.kind==StarterToolKind.SampleContainer)
+            DistributeFreeArmTwist(rightUpper,rightForearm,rightHand,ref freeRightTwist);
         belt.UpdateVisuals();
 
     }
-    void LimitWrist(Transform forearm,Transform hand,Vector3 axis)
+    static void DistributeFreeArmTwist(Transform upper,Transform forearm,Transform hand,ref float continuousTwist)
+    {
+        // Preserve the intended palm direction. Spread pronation across the arm, not the wrist.
+        Quaternion relative=Quaternion.Inverse(forearm.rotation)*hand.rotation;
+        Vector3 worldAxis=(hand.position-forearm.position).normalized;
+        Vector3 axis=Quaternion.Inverse(forearm.rotation)*worldAxis;
+        float projection=Vector3.Dot(new Vector3(relative.x,relative.y,relative.z),axis);
+        if(projection*projection+relative.w*relative.w<.0000001f)return;
+        float angle=Mathf.DeltaAngle(0,2*Mathf.Atan2(projection,relative.w)*Mathf.Rad2Deg);
+        continuousTwist+=Mathf.DeltaAngle(continuousTwist,angle);
+        float excess=continuousTwist-Mathf.Clamp(continuousTwist,-45f,45f);
+        Vector3 handPosition=hand.position,forearmPosition=forearm.position;
+        Quaternion handRotation=hand.rotation;
+        Quaternion forearmRotation=Quaternion.AngleAxis(excess,worldAxis)*forearm.rotation;
+        // Both rotations are axial: shoulder, elbow and wrist positions stay fixed.
+        upper.rotation=Quaternion.AngleAxis(excess*.5f,(forearmPosition-upper.position).normalized)*upper.rotation;
+        forearm.SetPositionAndRotation(forearmPosition,forearmRotation);
+        hand.SetPositionAndRotation(handPosition,handRotation);
+    }
+    static Vector3 ClampReach(Transform upper,Transform forearm,Transform hand,Vector3 target)
+    {
+        float length=Vector3.Distance(upper.position,forearm.position)+Vector3.Distance(forearm.position,hand.position);
+        // Keep a small elbow bend even at extreme camera pitches.
+        return upper.position+Vector3.ClampMagnitude(target-upper.position,length*.97f);
+    }
+    void LimitWrist(Transform forearm,Transform hand,Vector3 axis,float maximum=-1f)
     {
         var direction=(hand.position-forearm.position).normalized;
         var palm=hand.rotation*axis;
-        var limit=Vector3.RotateTowards(direction,palm,wristSwingLimit*Mathf.Deg2Rad,0);
+        var limit=Vector3.RotateTowards(direction,palm,(maximum<0?wristSwingLimit:maximum)*Mathf.Deg2Rad,0);
         hand.rotation=Quaternion.FromToRotation(palm,limit)*hand.rotation;
     }
     static Quaternion PalmBasis(Transform hand,Transform index,Transform little,Vector3 forward,float side)

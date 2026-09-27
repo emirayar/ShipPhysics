@@ -1,0 +1,93 @@
+using UnityEngine;
+
+// A top-surface chart, deliberately independent from point-target acoustic returns.
+// Only explicitly assigned upper-surface colliders participate; caves never do.
+[ExecuteAlways, DisallowMultipleComponent]
+public sealed class SonarBathymetry : MonoBehaviour
+{
+    public SonarSensor sensor;
+    public SonarScreen display;
+    public Collider[] surfaces;
+    [Min(1)] public float maximumDepth = 350;
+    [Range(32,256)] public int resolution = 128;
+    public Texture2D Map { get; private set; }
+    public Vector3 MapCenter { get; private set; }
+    public float MapRange { get; private set; }
+    public int VisibleSamples { get; private set; }
+    public int RejectedDeepSamples { get; private set; }
+    float nextScan;
+    float scannedDepth;
+    Color[] pixels;
+    int row=-1, visible, rejected;
+    Vector3 pendingCenter;
+    float pendingRange, pendingDepth;
+
+    void Update()
+    {
+        if (!sensor || !display || display.Held || !sensor.IsOnline) return;
+        float now = Application.isPlaying ? Time.time : 0;
+        if(!Application.isPlaying) {if(!Map || scannedDepth!=maximumDepth)Rebuild();return;}
+        if(row<0 && (!Map || now>=nextScan || scannedDepth!=maximumDepth))BeginScan();
+        if(row>=0)
+        {
+            ScanRows(2);
+            if(row<0)nextScan=now+Mathf.Max(1,sensor.pingInterval);
+        }
+    }
+
+    public bool Sample(Vector3 point, out float depth, out Vector3 normal)
+    {
+        depth=0; normal=Vector3.up;
+        if (!sensor || !sensor.ocean || surfaces == null) return false;
+        float sea=sensor.ocean.SeaLevel;
+        var ray=new Ray(new Vector3(point.x,sea+.1f,point.z),Vector3.down);
+        float nearest=float.PositiveInfinity;
+        foreach(var collider in surfaces)
+        {
+            if(!collider || !collider.enabled || !collider.gameObject.activeInHierarchy)continue;
+            var bounds=collider.bounds;
+            if(point.x<bounds.min.x || point.x>bounds.max.x || point.z<bounds.min.z || point.z>bounds.max.z)continue;
+            if(collider.Raycast(ray,out var hit,Mathf.Max(1,sensor.ocean.waterDepth)+1) && hit.distance<nearest)
+            {nearest=hit.distance;depth=sea-hit.point.y;normal=hit.normal;}
+        }
+        return !float.IsPositiveInfinity(nearest) && depth>=0;
+    }
+
+    public void Rebuild()
+    {
+        BeginScan();
+        if(row>=0)ScanRows(Map.height);
+    }
+    void BeginScan()
+    {
+        if(!sensor || !sensor.ocean)return;
+        int size=Mathf.Clamp(resolution,32,256);
+        if(!Map || Map.width!=size)
+        {
+            Release();
+            Map=new Texture2D(size,size,TextureFormat.RGBAFloat,false,true){name="Sonar upper surface depths",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+            pixels=new Color[size*size];
+        }
+        pendingCenter=sensor.Origin;pendingRange=Mathf.Max(1,sensor.range);pendingDepth=maximumDepth;
+        visible=0;rejected=0;row=0;
+    }
+    void ScanRows(int count)
+    {
+        int size=Map.width;int end=Mathf.Min(size,row+count);
+        for(int y=row;y<end;y++)for(int x=0;x<size;x++)
+        {
+            var p=pendingCenter+new Vector3(((x+.5f)/size*2-1)*pendingRange,0,((y+.5f)/size*2-1)*pendingRange);
+            bool hit=Sample(p,out float depth,out Vector3 normal);
+            bool accepted=hit && depth<=pendingDepth;
+            if(accepted)visible++;else if(hit&&depth>pendingDepth)rejected++;
+            float shade=.55f+.45f*Mathf.Clamp01(Vector3.Dot(normal,new Vector3(-.4f,.8f,.3f).normalized));
+            pixels[y*size+x]=new Color(depth,shade,accepted?1:0,1);
+        }
+        row=end;if(row<size)return;
+        Map.SetPixels(pixels);Map.Apply(false,false);
+        MapCenter=pendingCenter;MapRange=pendingRange;scannedDepth=pendingDepth;
+        VisibleSamples=visible;RejectedDeepSamples=rejected;row=-1;
+    }
+    void Release(){if(Map){if(Application.isPlaying)Destroy(Map);else DestroyImmediate(Map);}Map=null;}
+    void OnDisable()=>Release();
+}

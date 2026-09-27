@@ -11818,9 +11818,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerToolBelt
   interactor: {fileID: 855227470}
   slots:
+  - {fileID: 8413959605804806932}
   - {fileID: 4200984359115865937}
   - {fileID: 3761358017225562069}
-  - {fileID: 8413959605804806932}
   - {fileID: 6579900982775746629}
   character: {fileID: 5701205383678932172}
   poseClip: {fileID: 8479837104880349004, guid: 38dc1d7328ee7f0448f63861dbbb36f2, type: 3}
@@ -13232,6 +13232,7 @@ MonoBehaviour:
   secondaryDockPosition: {x: 0, y: 0, z: 0}
   dockRotation: {x: 0, y: 0, z: 0, w: 1}
   secondaryDockRotation: {x: 0, y: 0, z: 0, w: 1}
+  primaryEquipRotation: {x: 0, y: 0, z: 0, w: 1}
   switchedOn: 0
   beam: {fileID: 0}
 --- !u!4 &917734020
@@ -25351,7 +25352,8 @@ MonoBehaviour:
   secondaryDockPosition: {x: 0, y: 0, z: 0}
   dockRotation: {x: 0, y: 0, z: 0, w: 1}
   secondaryDockRotation: {x: 0, y: 0, z: 0, w: 1}
-  switchedOn: 1
+  primaryEquipRotation: {x: 0, y: 0, z: 0, w: 1}
+  switchedOn: 0
   beam: {fileID: 1302742416}
 --- !u!4 &1732895244
 Transform:
@@ -29119,6 +29121,7 @@ MonoBehaviour:
   secondaryDockPosition: {x: -0.031000005, y: -0.034999996, z: -0.014000074}
   dockRotation: {x: 0, y: 0, z: 0, w: 1}
   secondaryDockRotation: {x: 0, y: 0, z: 0, w: 1}
+  primaryEquipRotation: {x: 0, y: 0, z: -0.5842497, w: 0.811574}
   switchedOn: 0
   beam: {fileID: 0}
 --- !u!4 &1968247363
@@ -49177,7 +49180,7 @@ MonoBehaviour:
   onInteract:
     m_PersistentCalls:
       m_Calls: []
-  index: 1
+  index: 2
   owner: {fileID: 855227472}
   item: {fileID: 0}
 --- !u!65 &3761358017225562070
@@ -51536,7 +51539,7 @@ MonoBehaviour:
   onInteract:
     m_PersistentCalls:
       m_Calls: []
-  index: 0
+  index: 1
   owner: {fileID: 855227472}
   item: {fileID: 0}
 --- !u!65 &4200984359115865938
@@ -72548,7 +72551,7 @@ MonoBehaviour:
   onInteract:
     m_PersistentCalls:
       m_Calls: []
-  index: 2
+  index: 0
   owner: {fileID: 855227472}
   item: {fileID: 0}
 --- !u!65 &8413959605804806933

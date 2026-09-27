@@ -7,6 +7,7 @@ public sealed class Tool : CarryableItem
     public Transform primary,secondary;
     public Vector3 dockPosition,secondaryDockPosition;
     public Quaternion dockRotation=Quaternion.identity,secondaryDockRotation=Quaternion.identity;
+    public Quaternion primaryEquipRotation=Quaternion.identity;
     public bool switchedOn;
     public Light beam;
     Vector3 secondaryFrom;
@@ -15,6 +16,7 @@ public sealed class Tool : CarryableItem
     public override void SetState(ToolState value)
     {
         if(secondary){secondaryFrom=secondary.position;secondaryRotationFrom=secondary.rotation;}
+        if(kind==StarterToolKind.Flashlight && value==ToolState.Equipped && state!=ToolState.Equipped)switchedOn=false;
         base.SetState(value);
         SetLayer(transform,0);
         if(beam)beam.enabled=value==ToolState.Equipped&&switchedOn;
@@ -25,7 +27,7 @@ public sealed class Tool : CarryableItem
         base.Follow(anchor,docked,secondAnchor);
         primary.localScale=Vector3.one*100;
         primary.localPosition=docked?dockPosition:Vector3.zero;
-        primary.localRotation=docked?dockRotation:Quaternion.identity;
+        primary.localRotation=docked?dockRotation:state==ToolState.Equipped?primaryEquipRotation:Quaternion.identity;
         if(secondary)
         {
             secondary.localScale=Vector3.one*100;
