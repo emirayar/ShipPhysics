@@ -51,12 +51,12 @@ public sealed class SonarScreen : MonoBehaviour
         foreach (var echo in sensor.Echoes)
         {
             Vector3 delta = echo.position - sensor.Origin;
-            float distance = delta.magnitude;
+            float distance = SonarSensor.EchoDistance(delta, echo.neralit);
             float angle = Mathf.Atan2(Vector3.Dot(delta, sensor.Right), Vector3.Dot(delta, sensor.Forward));
             if (distance > safeRange || Mathf.Abs(angle * Mathf.Rad2Deg) > sensor.HalfAngle) continue;
-            float strength = echo.strength * sensor.gain * Mathf.Exp(-3 * Mathf.Max(0, now - echo.receivedAt) / Mathf.Max(.1f, sensor.persistence));
+            float strength = echo.strength * sensor.gain * SonarSensor.Visibility(echo, now);
             contacts[count++] = new Vector4(Mathf.Sin(angle) * distance / safeRange,
-                Mathf.Cos(angle) * distance / safeRange, strength, 0);
+                Mathf.Cos(angle) * distance / safeRange, strength, echo.neralit ? 1 : 0);
             if (count == contacts.Length) break;
         }
         sampleCount=count;

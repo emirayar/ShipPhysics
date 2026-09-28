@@ -26,6 +26,17 @@ public sealed class SonarSensor : MonoBehaviour
     {
         public Vector3 position;
         public float strength, receivedAt, range;
+        public float lifetime;
+        public string contactId;
+        public bool neralit;
+    }
+    public event System.Action<Echo> EchoReceived;
+    public float PingPeriod => Mathf.Max(pingInterval, LastRoundTripSeconds + .05f);
+    public static float EchoDistance(Vector3 delta, bool neralit) => neralit ? new Vector2(delta.x, delta.z).magnitude : delta.magnitude;
+    public static float Visibility(Echo echo, float now)
+    {
+        float age = Mathf.Max(0, now - echo.receivedAt) / Mathf.Max(.1f, echo.lifetime);
+        return age >= 1 ? 0 : Mathf.Exp(-3 * age) * (echo.neralit ? 1 - age : 1);
     }
 
     readonly List<SonarReturn> returns = new List<SonarReturn>();
@@ -57,15 +68,20 @@ public sealed class SonarSensor : MonoBehaviour
     {
         if (!IsOnline) { ResetReadings(); return; }
         if (now < LastPingTime) ResetReadings();
-        if (now - LastPingTime >= Mathf.Max(pingInterval, LastRoundTripSeconds + .05f)) EmitPing(now);
+        if (now - LastPingTime >= PingPeriod) EmitPing(now);
         for (int i = pending.Count - 1; i >= 0; i--)
         {
             if (pending[i].receivedAt > now) continue;
-            if (echoes.Count == MaximumEchoes) echoes.RemoveAt(0);
-            echoes.Add(pending[i]); pending.RemoveAt(i);
+            var echo = pending[i]; pending.RemoveAt(i);
+            // A frame hitch must not replay stale contacts or a burst of old beeps.
+            if (now - echo.receivedAt >= echo.lifetime) continue;
+            int existing = string.IsNullOrEmpty(echo.contactId) ? -1 : echoes.FindIndex(e => e.contactId == echo.contactId);
+            if (existing >= 0) echoes[existing] = echo;
+            else { if (echoes.Count == MaximumEchoes) echoes.RemoveAt(0); echoes.Add(echo); }
+            EchoReceived?.Invoke(echo);
         }
         for (int i = echoes.Count - 1; i >= 0; i--)
-            if (now - echoes[i].receivedAt >= Mathf.Max(.1f, persistence)) echoes.RemoveAt(i);
+            if (now - echoes[i].receivedAt >= echoes[i].lifetime) echoes.RemoveAt(i);
     }
 
     void EmitPing(float now)
@@ -81,18 +97,20 @@ public sealed class SonarSensor : MonoBehaviour
         returns.Clear();
         ((ISonarReturnSource)returnSource).CollectReturns(ping, returns);
         // Nearest returns have priority if a dense scene exceeds the display capacity.
-        returns.Sort((a, b) => (a.position - ping.origin).sqrMagnitude.CompareTo((b.position - ping.origin).sqrMagnitude));
+        returns.Sort((a, b) => EchoDistance(a.position - ping.origin, a.neralit).CompareTo(EchoDistance(b.position - ping.origin, b.neralit)));
         int accepted = 0;
         foreach (var hit in returns)
         {
             Vector3 delta = hit.position - ping.origin;
-            float distance = delta.magnitude;
+            float distance = EchoDistance(delta, hit.neralit);
             float bearing = Mathf.Atan2(Vector3.Dot(delta, ping.right), Vector3.Dot(delta, ping.forward)) * Mathf.Rad2Deg;
             if (float.IsNaN(distance) || float.IsInfinity(distance) || float.IsNaN(hit.strength) ||
-                distance < .5f || distance > safeRange || Mathf.Abs(bearing) > ping.halfAngle || hit.strength <= 0) continue;
+                (!hit.neralit && distance < .5f) || distance > safeRange || Mathf.Abs(bearing) > ping.halfAngle || hit.strength <= 0) continue;
             pending.Add(new Echo {
                 position = hit.position, range = distance,
                 strength = Mathf.Clamp01(hit.strength) * Mathf.Lerp(1, .35f, distance / safeRange),
+                contactId = hit.contactId, neralit = hit.neralit,
+                lifetime = hit.neralit ? PingPeriod : Mathf.Max(.1f, persistence),
                 receivedAt = now + LastRoundTripSeconds * distance / safeRange
             });
             if (++accepted >= MaximumEchoes) break;

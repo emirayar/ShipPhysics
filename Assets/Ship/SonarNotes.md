@@ -1,5 +1,27 @@
 # Sonar screen and return pipeline
 
+## 2026-09-27: refresh jitter and nearby test spawn
+
+The scan grid is anchored to whole world-space texels so subpixel ship drift cannot change the sampled terrain on every refresh. Completed maps are uploaded into a separate texture and swapped with their bounds; the texture already bound to the display is never overwritten mid-frame. This fixes the Update-order race that could briefly draw new pixels using the previous map centre.
+
+The saved ship test position is approximately (399.89, 0, -440.01), with its physics hull, visible ship, player, loose equipment and inactive chase camera translated together. Upper Site 037 is 100 m ahead of the transducer and about 271 m deep. Detection radius remains 250 m and maximum depth remains 350 m. The prior scene and map script are backed up under Backups/SonarJitter_20260927_181626.
+
+## 2026-09-27: search coverage and moving-map correction
+
+The saved scene retains the requested 250 m horizontal detection radius and original travelTimeScale=4 (1.33-second maximum sweep, three-second ping interval). The temporary 1500 m range increase was reverted at the user's request. At the reported live position the nearest Neralit site was 1075 m away, so a 250 m sensor correctly showed no contacts. Mineral abundance and the 350 m depth gate are unchanged. Zoom continues to change the viewport only.
+
+Bathymetry now samples a square with half-width 1.5 times the detection radius, leaving 125 m of movement margin beyond the 250 m display circle. The scene resolution is 192, preserving the previous relative sample density despite padding. Eight rows are sampled per frame (24 frames for a full map), with one second between completed refreshes and earlier refresh when displacement exceeds 15% of sensor range. Map publication remains atomic. The prior exact-range cache could expose an empty strip along the moving display edge while the next 64-frame scan and ping-based wait completed. Depth-excluded terrain remains legitimately blank.
+
+## 2026-09-27: Neralit region contacts
+
+SonarTargetSource groups enabled, underwater NeralitDeposit specimens by layer/siteId and emits one return at their mean position per region. No fake contacts are added. Neralit contacts use horizontal range (250 m inclusive) and the bathymetry depth limit (350 m inclusive), keeping them aligned with the chart and its expanding ring. Generic SonarTarget contacts retain their slant-range behavior. This is a gameplay chart model, not acoustic occlusion simulation.
+
+At ring arrival the sensor publishes one EchoReceived event and refreshes the region's existing echo. The display draws that contact red and fades it smoothly to zero over the ping period; the next arrival lights it again. No per-frame or per-specimen audio event is emitted. Region purity is not sent to the display. HOLD retains the existing display-only snapshot behavior; acquisition and detection audio continue. Power-off clears readings and stops queued sound.
+
+SonarContactAudio is placed on Screen_Surface_Unity with a positional AudioSource: 80 ms, 1050 Hz sine beep, soft attack/release, volume 0.18, linear attenuation over 1-14 m. Simultaneous region events are separated by 120 ms to avoid stacking. Detection repeats produce a new beep on each sweep. The existing nearest-32-contact limit remains.
+
+NeralitSonarVerification.Run performs deterministic travel/fade/region/sector/range/depth/power checks with disposable fixture objects. Scene and sonar sources were backed up under Backups/NeralitSonar_20260927_144459 before editing.
+
 ## 2026-09-25: upper-surface bathymetry
 
 The current checkout no longer has the previous point-target maximumDetectionDepth gate. This change preserves that current point-target behavior and adds an independent terrain layer capped at 350 m below mean sea level (SeaLevel=-1.5 means world Y >= -351.5). The 250 m chart radius is horizontal; terrain is not rejected merely because its slant distance exceeds 250 m.

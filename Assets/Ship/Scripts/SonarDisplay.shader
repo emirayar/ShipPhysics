@@ -77,13 +77,15 @@ Shader "Odysseyus/Sonar Display"
                     beam*=mask;
                 }
                 float echoes=0;
+                float mineralEchoes=0;
                 [loop] for(int i=0;i<(int)_EchoCount && i<32;i++)
                 {
                     float2 delta=p-_Echoes[i].xy*.70;
                     // Soft acoustic return rather than a crisp radar target icon.
                     float core=exp(-dot(delta*float2(90,130),delta*float2(90,130)));
                     float halo=exp(-dot(delta*40,delta*40))*.22;
-                    echoes+=(core+halo)*_Echoes[i].z;
+                    if(_Echoes[i].w>.5) mineralEchoes+=(core+halo)*_Echoes[i].z;
+                    else echoes+=(core+halo)*_Echoes[i].z;
                 }
                 float rim=Line(uv.y-.901,.001)+Line(uv.y-.112,.001);
                 float boat=(Line(p.x,.002)*step(0,p.y)*step(p.y,.025)+Line(p.y,.0015)*step(abs(p.x),.008))*viewport;
@@ -95,6 +97,9 @@ Shader "Odysseyus/Sonar Display"
                 float luminance=(terrainLight+grid+beam+echoes*mask+ticks+boat*.8+rim*.18+readout*.82)*scan;
                 float3 color=float3(.003,.013,.011)+float3(.13,.9,.58)*luminance;
                 color+=float3(.012,.029,.021)*(grain-.35)*mask;
+                // Red mineral phosphor replaces the green underneath at the contact core.
+                float mineral=saturate(mineralEchoes*mask*scan*1.5);
+                color=lerp(color,float3(1.15,.008,.005),mineral);
                 return half4(max(0,color)*vignette*_Brightness,1);
             }
             ENDHLSL
