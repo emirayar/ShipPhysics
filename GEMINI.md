@@ -4,7 +4,7 @@
 - Unity 6 (`6000.7.1f1`, URP `17.7`, Input System `6.7`, Cinemachine `6.7`, Animation Rigging `6.7`, `com.unity.pipeline` `1.2`).
 - Project root: `C:\Users\emira\ShipPhysics` (branch: `ShipMechanics`).
 - Single active scene: `Assets/Scenes/ShipWalkthrough.unity`.
-- All **new** gameplay modules live under `Assets/_Project/`. Existing verified core systems remain in `Assets/Ship/`.
+- All game assets and scripts live cleanly organized under `Assets/_Project/` (`Art/`, `Prefabs/`, `Core/`, `Data/`, `Player/`, `Equipment/`, `Inventory/`, `Ship/`, `Ocean/`, `Sonar/`, `Neralit/`, `World/`, `UI/`). Legacy `Assets/Ship/` has been fully retired and migrated.
 
 ## Toolchain & CLI Discipline
 - Drive the running Unity Editor via **Unity CLI** (`unity command ... --project-path C:\Users\emira\ShipPhysics --caller plugin --skill unity-cli`), NOT by hand-editing `.unity` or `.prefab` YAML while the Editor is open.
@@ -12,14 +12,14 @@
 - Export low-poly meshes via Blender 5.3.1 CLI (`C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe --background --python ...`).
 
 ## Reuse Existing Working Core Systems (Do NOT Reinvent!)
-Before creating any player, ship, ocean, interaction, inventory, sonar, or mineral script, reuse the working code already inside `Assets/Ship/`:
-- **Player, Ladder & Swimming:** `ShipWalkthroughController`, `ShipInput`, `ShipLadder`, `ShipMotionProxy`
-- **Ocean & Dry-Hull Mask:** `OdysseyusOcean` (`IsWater`, `IsDry`, `SampleHeight`, `_WaterDryMatrix` shader masking)
-- **Ship Physics & Camera:** `ShipBuoyancy`, `ShipDrive`, `ShipHelm`, `ShipCameraRig`
-- **Interaction & Analog Calibration:** `PlayerInteractor`, `WorldInteractable` *(subclass with `SupportsAdjustment => true` + `Adjust(float)` for gamified analog Lab Valves & Spectrometer Calibration Dials!)*
-- **Belt, Tools, Carrying & IK Arms:** `PlayerToolBelt`, `ToolBeltSlot`, `Tool`, `CarryableItem`, `FirstPersonArmRig`, `FirstPersonEquipmentPose`, `PlayerFlashlight`, `ShipItemMotion`
-- **Sonar:** `SonarScreen`, `SonarSensor`, `SonarBathymetry`, `SonarContactAudio`, `SonarControlInteractable`, `SonarTarget`
-- **Minerals:** `NeralitDeposit` (`stableId`, `siteId`, `purity`, `sizeMetres`, `layer`, `placementLocked`)
+Before creating any player, ship, ocean, interaction, inventory, sonar, or mineral script, reuse the working code already inside `Assets/_Project/`:
+- **Player, Ladder & Swimming:** `ShipWalkthroughController` (`Player/`), `ShipInput` (`Core/Input/`), `ShipLadder` (`Ship/`), `ShipMotionProxy` (`Ship/`)
+- **Ocean & Dry-Hull Mask:** `OdysseyusOcean` (`Ocean/`) — `IsWater`, `IsDry`, `SampleHeight`, `_WaterDryMatrix` shader masking
+- **Ship Physics & Camera:** `ShipBuoyancy`, `ShipDrive`, `ShipHelm`, `ShipCameraRig` (`Ship/`)
+- **Interaction & Analog Calibration:** `PlayerInteractor`, `WorldInteractable`, `InteractionSurface` (`Core/Interaction/`) *(subclass with `SupportsAdjustment => true` + `Adjust(float)` for gamified analog Lab Valves & Spectrometer Calibration Dials!)*
+- **Belt, Tools & Carrying:** `UtilityBelt.prefab` (4-slot Blender low-poly belt, no IK body yet), `PlayerToolBelt`, `ToolBeltSlot`, `Tool`, `CarryableItem` (`Equipment/`), `PlayerFlashlight` (`Player/`), `ShipItemMotion` (`Ship/`). *(Legacy `FirstPersonArmRig`, `FirstPersonEquipmentPose`, `FirstPersonBeltLook`, and IK character meshes were intentionally removed.)*
+- **Sonar:** `SonarScreen`, `SonarSensor`, `SonarBathymetry`, `SonarContactAudio`, `SonarControlInteractable`, `SonarTarget`, `SonarTargetSource` (`Sonar/`)
+- **Minerals:** `NeralitDeposit` (`Neralit/`) — `stableId`, `siteId`, `purity`, `sizeMetres`, `layer`, `placementLocked`
 
 ## New Gameplay Modules (`Assets/_Project/`)
 - `Core/Events/` — Decoupled `ScriptableObject` Event Channels (`GameEventSO`, `FloatEventSO`, `StringEventSO` + Listeners)
