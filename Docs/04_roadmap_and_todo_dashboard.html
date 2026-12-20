@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NERALIT — Üretim Yol Haritası &amp; To-Do Panosu</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-btn[data-active="true"] {
+      color: var(--primary-foreground);
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .scope-pill[data-active="true"] {
+      color: var(--primary-foreground);
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-6 space-y-4 min-w-0">
+
+    <!-- Header & Toolbar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              NERALIT
+            </span>
+            <span class="text-xs text-[var(--muted-foreground)]">Unity 6 (URP) · Solo + AI Ajan Üretim Takip Panosu</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">Üretim Yol Haritası &amp; Detaylı To-Do Listesi</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Devasa yalnız gemi · Ayrı Islak Lab &amp; Komuta Odası · Şalterli benzin/güç dağıtımı · Döner kesici kollu vinçli mini denizaltı
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-task" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Yeni Görev
+          </button>
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Excel'e Aktar (.csv)
+          </button>
+          <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+            JSON Yedek
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+            JSON Yükle
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer" title="Tüm yerel değişiklikleri sıfırla">
+            Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Scope Quick Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--card-border)]">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-xs text-[var(--muted-foreground)] mr-1 shrink-0">Kapsam:</span>
+          <button type="button" data-scope="ALL" data-active="true" class="scope-pill px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap cursor-pointer">Tümü (<span id="count-all">75</span>)</button>
+          <button type="button" data-scope="VS" data-active="false" class="scope-pill px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap cursor-pointer">[VS] Saf Çekirdek (<span id="count-vs">57</span>)</button>
+          <button type="button" data-scope="ALPHA" data-active="false" class="scope-pill px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap cursor-pointer">[ALPHA] Demo (<span id="count-alpha">10</span>)</button>
+          <button type="button" data-scope="FULL" data-active="false" class="scope-pill px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap cursor-pointer">[FULL] Tam Oyun (<span id="count-full">8</span>)</button>
+        </div>
+        <span id="save-indicator" class="text-xs text-[var(--muted-foreground)] shrink-0">Otomatik yerel kayıt aktif</span>
+      </div>
+    </header>
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- VS Progress -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-[var(--muted-foreground)]">[VS] Vertical Slice İlerleme</span>
+          <span id="kpi-vs-pct" class="font-bold font-mono tabular-nums text-[var(--foreground)]">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="kpi-vs-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background-color: var(--primary);"></div>
+        </div>
+        <div id="kpi-vs-sub" class="text-xs text-[var(--muted-foreground)] tabular-nums">0 / 57 görev tamamlandı</div>
+      </div>
+
+      <!-- Status Breakdown -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-medium text-[var(--muted-foreground)]">Durum Dağılımı (Tümü)</div>
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <div>
+            <div id="kpi-done" class="text-xl font-bold font-mono tabular-nums" style="color: var(--success);">0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Bitti</div>
+          </div>
+          <div>
+            <div id="kpi-prog" class="text-xl font-bold font-mono tabular-nums" style="color: var(--warning);">0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Sürüyor</div>
+          </div>
+          <div>
+            <div id="kpi-blocked" class="text-xl font-bold font-mono tabular-nums" style="color: var(--error);">0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Bloklu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remaining Hours -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-medium text-[var(--muted-foreground)]">Kalan Tahmini Efor</div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-vs-hours" class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">0 sa</span>
+          <span class="text-xs text-[var(--muted-foreground)]">[VS] hedefi</span>
+        </div>
+        <div id="kpi-total-hours" class="text-xs text-[var(--muted-foreground)] tabular-nums">Toplam kalan: 0 / 0 sa</div>
+      </div>
+
+      <!-- Greybox Gate Badge -->
+      <div id="kpi-gate-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-[var(--muted-foreground)]">Greybox Kapısı (F2-17)</span>
+          <span id="kpi-gate-dot" class="w-2.5 h-2.5 rounded-full" style="background-color: var(--warning);"></span>
+        </div>
+        <div id="kpi-gate-title" class="text-base font-bold text-[var(--foreground)]">Bekliyor</div>
+        <div id="kpi-gate-desc" class="text-xs text-[var(--muted-foreground)]">1. gün döngüsü küplerle onaylanmadan sanat fazına geçme.</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+      <button type="button" data-tab="todo" data-active="true" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Görev Listesi (To-Do)
+      </button>
+      <button type="button" data-tab="timeline" data-active="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Zaman Çizelgesi (Gantt / Sprint)
+      </button>
+      <button type="button" data-tab="kanban" data-active="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+        Kanban Panosu
+      </button>
+      <button type="button" data-tab="critical" data-active="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Kritik Yol &amp; Anti-Burnout
+      </button>
+    </nav>
+
+    <!-- Collapsible Filter Bar (for Todo & Kanban) -->
+    <section id="filter-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2">
+      <div class="flex items-center justify-between gap-2 sm:hidden">
+        <span class="text-xs font-semibold text-[var(--foreground)]">Filtreler &amp; Arama</span>
+        <button id="btn-toggle-filters" type="button" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">Göster / Gizle</button>
+      </div>
+      <div id="filter-controls" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <input id="filter-search" type="search" placeholder="Görev, ID, klasör veya DoD ara..." class="w-full px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none" />
+        <select id="filter-category" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          <option value="ALL">Tüm Kategoriler</option>
+        </select>
+        <select id="filter-priority" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          <option value="ALL">Tüm Öncelikler</option>
+          <option value="P0">P0 — Kritik</option>
+          <option value="P1">P1 — Yüksek</option>
+          <option value="P2">P2 — Normal</option>
+        </select>
+        <select id="filter-status" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          <option value="ALL">Tüm Durumlar</option>
+          <option value="todo">Yapılacak</option>
+          <option value="in_progress">Devam Ediyor</option>
+          <option value="blocked">Bloklu</option>
+          <option value="done">Tamamlandı</option>
+        </select>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-clear-filters" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">Temizle</button>
+          <button id="btn-toggle-all-phases" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">Hepsini Aç/Kapa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TODO LIST -->
+    <main id="view-todo" class="space-y-3"></main>
+
+    <!-- TAB 2: TIMELINE / GANTT -->
+    <section id="view-timeline" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--foreground)]">Haftalık Sprint &amp; Milestone Zaman Çizelgesi</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Herhangi bir faza tıklayarak Görev Listesi sekmesinde doğrudan o fazı açabilirsin.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--primary);"></span>[VS] Saf Çekirdek</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--chart-3);"></span>[ALPHA] Demo</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--chart-4);"></span>[FULL] Tam Oyun</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--warning);"></span>Greybox Kapısı</span>
+          </div>
+        </div>
+        <div id="timeline-container" class="overflow-x-auto pb-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KANBAN BOARD -->
+    <section id="view-kanban" class="hidden">
+      <div id="kanban-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: CRITICAL PATH & ANTI-BURNOUT -->
+    <section id="view-critical" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-[var(--foreground)]">Milestone Bağımlılık Zinciri (Kritik Yol)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Burnout'u önlemek için her kapı bir öncekinin onayından sonra açılır. Kutucuklardaki yüzde değerleri canlı ilerlemeni yansıtır.</p>
+        </div>
+        <div id="critical-chain" class="overflow-x-auto pb-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">Haftalık Anti-Burnout &amp; Kod Sahipliği Kontrol Listesi</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Her sprint sonunda kendine sor; işaretlerin yerel olarak saklanır.</p>
+          </div>
+          <div id="burnout-checklist" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[var(--foreground)]">Kategori Bazlı Efor Dağılımı (Saat)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Seçili kapsama göre tamamlanan vs. kalan tahmini saatler.</p>
+          <div id="category-bars" class="space-y-2.5 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="modal-add" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.55);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-lg p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[var(--foreground)]">Yeni Görev Ekle</h3>
+        <button id="btn-close-modal" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer text-sm font-bold px-2">✕</button>
+      </div>
+      <form id="form-add-task" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Görev Başlığı *</label>
+          <input name="title" required placeholder="Örn: Kazma vuruşuna kamera sarsıntısı ekle" class="w-full px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Faz</label>
+            <select name="phaseId" id="modal-phase-select" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Kategori</label>
+            <select name="category" id="modal-cat-select" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Kapsam</label>
+            <select name="scope" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="VS">[VS]</option>
+              <option value="ALPHA">[ALPHA]</option>
+              <option value="FULL">[FULL]</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Öncelik</label>
+            <select name="priority" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="P0">P0</option>
+              <option value="P1" selected>P1</option>
+              <option value="P2">P2</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Süre (Saat)</label>
+            <input name="hours" type="number" min="0.5" step="0.5" value="2" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Hedef Klasör / Script</label>
+          <input name="target" placeholder="Örn: Assets/_Project/Diving/PickaxeTool.cs" class="w-full px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Bitti Kriteri (DoD)</label>
+          <textarea name="dod" rows="2" placeholder="Görev ne zaman kesin olarak tamamlanmış sayılır?" class="w-full px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-modal" type="button" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">İptal</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Görevi Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'neralit_roadmap_v1';
+
+      const PHASES = [
+        { id: 'P0', name: 'Faz 0 — Kurulum, Unity/Blender CLI & Devasa Gemi Greybox', shortName: 'Faz 0: Kurulum & CLI', week: 'Gün 1–3', scope: 'VS', startCol: 0, spanCol: 0.7 },
+        { id: 'P1', name: 'Faz 1 — Çekirdek Oyuncu, Etkileşim & Sığ Dalış [Greybox]', shortName: 'Faz 1: Oyuncu & Sığ Dalış', week: 'Hafta 1–2', scope: 'VS', startCol: 0.7, spanCol: 2.0 },
+        { id: 'P2', name: 'Faz 2 — Oyunlaştırılmış Lab, Güç Dağıtımı & Bakım [Greybox]', shortName: 'Faz 2: Lab, Güç & Bakım', week: 'Hafta 3–4', scope: 'VS', startCol: 2.7, spanCol: 2.0 },
+        { id: 'P3', name: 'Faz 3 — Retro Low-Poly Görsel & Ses Atmosferi', shortName: 'Faz 3: Sanat & Ses', week: 'Hafta 5', scope: 'VS', startCol: 4.7, spanCol: 1.0 },
+        { id: 'P4', name: 'Faz 4 — Vertical Slice Cilası, Playtest & Vitrin', shortName: 'Faz 4: Cila & Vitrin', week: 'Hafta 6', scope: 'VS', startCol: 5.7, spanCol: 1.0 },
+        { id: 'A2', name: 'Milestone 2 — Komuta Odası, Telsiz, Anomaliler & Gemi Sürüşü', shortName: 'Milestone 2: [ALPHA]', week: 'Hafta 7–14', scope: 'ALPHA', startCol: 6.7, spanCol: 2.2 },
+        { id: 'M3', name: 'Milestone 3 — Kıç Vinçli Mini Denizaltı, Derinlik & Final', shortName: 'Milestone 3: [FULL]', week: 'Alpha Sonrası', scope: 'FULL', startCol: 8.9, spanCol: 2.1 }
+      ];
+
+      const BURNOUT_ITEMS = [
+        { id: 'B1', title: 'Tek sahne kuralına uyuldu mu?', desc: 'BeforeX.unity veya Backup_v2.unity gibi kopya sahne oluşturulmadı; yedekler yalnızca Git ile alındı.' },
+        { id: 'B2', title: 'Tek seferlik AI Editor script\'i üretilmedi mi?', desc: 'Sahne kuran/taşıyan geçici Editor/*.cs dosyaları yerine Prefab ve ScriptableObject kullanıldı.' },
+        { id: 'B3', title: 'Greybox kapısı aşılmadan sanata girilmedi mi?', desc: 'F2-17 onaylanmadan hiçbir ekoloji, dekoratif shader veya yüksek detaylı model üretimine başlanmadı.' },
+        { id: 'B4', title: 'AI\'ın yazdığı her sistemin mimarisi anlaşıldı mı?', desc: 'Her kritik sistem için 3 maddelik mimari özet okundu ve mülakatta açıklanabilecek kadar sahiplenildi.' },
+        { id: 'B5', title: 'Git commit\'leri düzenli ve anlamlı mı?', desc: 'Her biten görev küçük, geri alınabilir commit\'lerle (feat/fix/refactor) kaydedildi.' }
+      ];
+
+      const DEFAULT_TASKS = [
+        // FAZ 0 (8) — ShipPhysics üzerinde tamamlandı
+        { id: 'F0-01', phaseId: 'P0', week: 'Gün 1', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'Unity 6 (URP) projesi, New Input System ve temel kalite ayarları', hours: 1.5, deps: [], target: 'C:\\Users\\emira\\ShipPhysics · Packages/manifest.json', dod: 'Proje sıfır konsol hatasıyla açılıyor, URP ve New Input System aktif.', status: 'done', notes: 'Doğrulandı: C:\\Users\\emira\\ShipPhysics (Unity 6000.7.1f1, URP 17.7, Input System 6.7, Cinemachine 6.7, Rigging 6.7).' },
+        { id: 'F0-02', phaseId: 'P0', week: 'Gün 1', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'Git repo, Unity .gitignore, Git LFS ve branch disiplini', hours: 1, deps: ['F0-01'], target: '.gitignore · .gitattributes', dod: 'İlk commit atıldı; .fbx/.png/.wav LFS tarafından izleniyor, kopya sahne yasağı net.', status: 'done', notes: 'Tamamlandı: ShipMechanics branch, restore point 4b87540, unity vcs merge-setup + temizlik b67b72d.' },
+        { id: 'F0-03', phaseId: 'P0', week: 'Gün 1', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'Proje köküne GEMINI.md mühendislik kurallarını ekleme', hours: 0.5, deps: ['F0-02'], target: 'C:\\Users\\emira\\ShipPhysics\\GEMINI.md', dod: 'Kilitli mimari kararlar, Unity/Blender CLI disiplini, mevcut sistem reuse listesi ve [VS] kapsamı tanımlı.', status: 'done', notes: 'Tamamlandı: ShipPhysics mevcut sınıflarına göre özelleştirildi.' },
+        { id: 'F0-04', phaseId: 'P0', week: 'Gün 1–2', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'Resmi Unity CLI (com.unity.pipeline) canlı Editor & Console doğrulaması', hours: 2, deps: ['F0-01'], target: 'unity.exe 1.4.0 · com.unity.pipeline 1.2.0', dod: 'Antigravity unity status ve unity command console status ile açık Editor\'ü okuyabiliyor, sıfır hata doğrulanıyor.', status: 'done', notes: 'Doğrulandı: C:\\Users\\emira\\ShipPhysics port 7800 ready, 0 hata.' },
+        { id: 'F0-05', phaseId: 'P0', week: 'Gün 2', scope: 'VS', category: 'Altyapı & CLI', priority: 'P1', title: 'Blender 5.3.1 CLI (--background --python) ile örnek low-poly .fbx export testi', hours: 2, deps: ['F0-01'], target: 'Blender 5.3.1 CLI · Assets/_Project/Art/Models/', dod: 'Blender CLI ile tek basit blokaj oluşturulup Unity içine ölçeği doğru export edildi.', status: 'done', notes: 'Doğrulandı: Blender 5.3.1 CLI ile 0.005s FBX export hattı hazır.' },
+        { id: 'F0-06', phaseId: 'P0', week: 'Gün 2', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'Assets/_Project/ klasör iskeleti ve tek üretim sahnesi (ShipWalkthrough.unity)', hours: 1, deps: ['F0-02'], target: 'Assets/Scenes/ShipWalkthrough.unity · Assets/_Project/', dod: 'Yeni oyun modülleri için temiz _Project klasörleri hazır, aktif sahne Build Settings\'te.', status: 'done', notes: 'Tamamlandı: 11 yeni _Project klasörü + ShipWalkthrough.unity Build Settings\'e eklendi.' },
+        { id: 'F0-07', phaseId: 'P0', week: 'Gün 2–3', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'Sabit metrikli devasa (oversized) gemi yerleşimi (Odysseyus v08)', hours: 4, deps: ['F0-06'], target: 'ShipWalkthrough.unity · Assets/Odysseyus_Ship_v08.fbx', dod: 'Aktif gemi modeli, V05Materials ve su altı sahası doğrulandı; kullanılmayan v03–v07 ve yedek sahneler temizlendi.', status: 'done', notes: 'Tamamlandı: Odysseyus v08 aktif, 111 kullanılmayan yedek/eski dosya temizlendi (b67b72d).' },
+        { id: 'F0-08', phaseId: 'P0', week: 'Gün 3', scope: 'VS', category: 'Altyapı & CLI', priority: 'P0', title: 'ScriptableObject Event Channel çekirdeği', hours: 2, deps: ['F0-06'], target: 'Assets/_Project/Core/Events/', dod: 'GameEvent, FloatEvent ve StringEvent SO sınıfları ve Listener bileşenleri derlenip doğrulandı.', status: 'done', notes: 'Tamamlandı: 6 C# sınıfı ShipPhysics\'e taşındı, 0 derleme hatası.' },
+
+        // FAZ 1 (13) — 7 mevcut, 6 kalan
+        { id: 'F1-01', phaseId: 'P1', week: 'Hafta 1', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'FPS PlayerController (WASD, sprint, çömelme, kamera)', hours: 4, deps: ['F0-07'], target: 'Assets/Ship/Scripts/ShipWalkthroughController.cs · ShipInput.cs', dod: 'New Input System ile hareketli gemide yürüme, sprint ve bakış çalışıyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: ShipWalkthroughController + ShipInput + ShipMotionProxy.' },
+        { id: 'F1-02', phaseId: 'P1', week: 'Hafta 1', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'Etkileşim sistemi (WorldInteractable, raycast, outline & analog ayar)', hours: 3, deps: ['F1-01'], target: 'Assets/Ship/Scripts/PlayerInteractor.cs · WorldInteractable.cs', dod: 'Bakılan obje vurgulanıyor, E ile etkileşim ve scroll/D-pad ile SupportsAdjustment çalışıyor.', status: 'done', notes: 'ShipPhysics\'te mevcut! Outline shader + Lab valf/düğmeleri için SupportsAdjustment hazır.' },
+        { id: 'F1-03', phaseId: 'P1', week: 'Hafta 1', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'Gemi içi güverte merdivenleri ve kıç dalış merdiveni', hours: 3, deps: ['F1-02'], target: 'Assets/Ship/Scripts/ShipLadder.cs', dod: 'Oyuncu tüm aktif güverteler arası ve kıç platformdaki merdivenden takılmadan inip çıkabiliyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: ShipLadder.cs.' },
+        { id: 'F1-04', phaseId: 'P1', week: 'Hafta 1', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'Taşıma, fiziksel kemer slotları, araç seçimi ve IK kol', hours: 5, deps: ['F1-02'], target: 'Assets/Ship/Scripts/PlayerToolBelt.cs · CarryableItem.cs · FirstPersonArmRig.cs', dod: 'Fiziksel kemer, elde taşıma, fener ve IK kol animasyonu çalışıyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: PlayerToolBelt, ToolBeltSlot, Tool, CarryableItem, FirstPersonArmRig, PlayerFlashlight.' },
+        { id: 'F1-05', phaseId: 'P1', week: 'Hafta 1', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P1', title: 'Kilitli/karanlık bölme kapıları ve [VS] aktif sınırları', hours: 2, deps: ['F1-02', 'F0-07'], target: 'Assets/_Project/Ship/BulkheadDoor.cs', dod: 'Kullanılmayan geniş gemi koridorları ağır kilitli kapı hissiyle ayrılıyor; dev ölçek ve yalnızlık korunuyor.', status: 'todo', notes: '' },
+        { id: 'F1-06', phaseId: 'P1', week: 'Hafta 1–2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Su yüzeyi algılama, kuru gövde maskesi ve OnShip ↔ Swimming geçişi', hours: 3, deps: ['F1-01', 'F1-03'], target: 'Assets/Ship/Scripts/OdysseyusOcean.cs', dod: 'IsWater/IsDry ve _WaterDryMatrix ile gemi içi kuru kalıyor, suya girince yüzmeye geçiliyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: OdysseyusOcean.cs (_WaterDryMatrix dahil).' },
+        { id: 'F1-07', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Su altı 3D yüzme kontrolcüsü ve su altı sis geçişi', hours: 4, deps: ['F1-06'], target: 'Assets/Ship/Scripts/ShipWalkthroughController.cs', dod: 'Damping\'li ağırlık hissi, dikey yükselme/alçalma ve su altı görünümü çalışıyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: ShipWalkthroughController.cs yüzme bloğu.' },
+        { id: 'F1-08', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Oksijen (O2) sistemi ve güverte tüp dolum istasyonu', hours: 3, deps: ['F1-07', 'F0-08'], target: 'Assets/_Project/Survival/OxygenSystem.cs', dod: 'Su altında O2 azalıyor, yüzeye çıkınca veya dolum rafında yenileniyor; %0 durumunda güvenli acil uyarı/çıkış var.', status: 'todo', notes: '' },
+        { id: 'F1-09', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Vücut ısısı (Soğuk) sistemi ve sıcak bölmede toparlanma', hours: 3, deps: ['F1-07', 'F0-08'], target: 'Assets/_Project/Survival/TemperatureSystem.cs', dod: 'Soğuk Arktik suda ısı düşüyor, geminin ısıtmalı bölümlerinde toparlanıyor; PowerGrid ısıtma bayrağına bağlanmaya hazır.', status: 'todo', notes: '' },
+        { id: 'F1-10', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Sığ Arktik deniz tabanı ve Neralit yerleşim sahaları', hours: 3, deps: ['F1-07'], target: 'Assets/Ship/WorldV02/ · Neralit - Upper Sparse (49 saha)', dod: 'Su altı kaya rafı ve ilk Neralit yerleşim noktaları sahnede aktif.', status: 'done', notes: 'ShipPhysics\'te mevcut: WorldV02 + 49 NeralitDeposit sitesi (ShipWalkthrough.unity).' },
+        { id: 'F1-11', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'MineralSO ve MineralInstance veri modeli (NeralitDeposit bağlantılı)', hours: 3, deps: ['F0-08'], target: 'Assets/_Project/Data/Minerals/MineralSO.cs · NeralitDeposit.cs', dod: 'Ham/Yıkanmış/Analiz durumları, tuz oranı, yıkama/spektrometre hedef değerleri ve ayarlanabilir süre alanları mevcut NeralitDeposit ile bağlı.', status: 'todo', notes: '' },
+        { id: 'F1-12', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Dalış & Neralit', priority: 'P0', title: 'Elmas/buz kazması (Tool) ile NeralitDeposit kırma ve CarryableItem toplama', hours: 5, deps: ['F1-04', 'F1-10', 'F1-11'], target: 'Assets/_Project/Diving/PickaxeTool.cs · NeralitDeposit.cs', dod: 'Kazma vuruşları hasar/çatlama veriyor, kırılan pembe kristal parçaları CarryableItem olarak kemere/ele alınıp gemiye taşınabiliyor.', status: 'todo', notes: '' },
+        { id: 'F1-13', phaseId: 'P1', week: 'Hafta 2', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: 'Faz 1 entegrasyon testi (Gemi → Dalış → Kazma → Dönüş)', hours: 2, deps: ['F1-08', 'F1-09', 'F1-12'], target: 'Playtest · Git Tag v0.1-dive', dod: 'Hiç hata olmadan suya girilip Neralit çıkarılıp Islak Lab tezgâhına taşınabiliyor.', status: 'todo', notes: '' },
+
+        // FAZ 2 (17)
+        { id: 'F2-01', phaseId: 'P2', week: 'Hafta 3', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Ortak Lab makinesi FSM altyapısı', hours: 4, deps: ['F1-11', 'F0-08'], target: 'Assets/_Project/Lab/LabMachineBase.cs', dod: 'Idle → SampleLoaded → Calibrating → Processing → Complete → Faulted durumları event\'lerle çalışıyor.', status: 'todo', notes: '' },
+        { id: 'F2-02', phaseId: 'P2', week: 'Hafta 3', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Yıkama & Tuz Arındırma Tankı — numune yuvası ve akış', hours: 3, deps: ['F2-01', 'F1-04'], target: 'Assets/_Project/Lab/WashingTankMachine.cs', dod: 'Ham Neralit hazneye konabiliyor, işlem bitince Yıkanmış olarak geri alınabiliyor.', status: 'todo', notes: '' },
+        { id: 'F2-03', phaseId: 'P2', week: 'Hafta 3', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Yıkama Tankı oyunlaştırması (pirinç valf basınç & sıcaklık)', hours: 5, deps: ['F2-02'], target: 'Assets/_Project/Lab/ValveControl.cs (WorldInteractable)', dod: 'WorldInteractable.SupportsAdjustment ile manuel valfler ayarlanıp basınç/sıcaklık yeşil banda getirilmeden yıkama başlamıyor.', status: 'todo', notes: '' },
+        { id: 'F2-04', phaseId: 'P2', week: 'Hafta 3', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Analog Saflık Spektrometresi — cam hazne ve şerit çıktı', hours: 3, deps: ['F2-01', 'F1-04'], target: 'Assets/_Project/Lab/SpectrometerMachine.cs', dod: 'Yıkanmış Neralit cam hazneye yerleşiyor; analiz sonunda saflık derecesi (D–S) etiket/şerit olarak veriliyor.', status: 'todo', notes: '' },
+        { id: 'F2-05', phaseId: 'P2', week: 'Hafta 3–4', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Spektrometre oyunlaştırması (frekans/voltaj & damped ibre)', hours: 6, deps: ['F2-04'], target: 'Assets/_Project/Lab/AnalogDialGauge.cs (WorldInteractable)', dod: 'WorldInteractable.SupportsAdjustment + yay sönümlemeli iğne frekans/voltaj düğmeleriyle hedef rezonans bandına kilitlenebiliyor.', status: 'todo', notes: '' },
+        { id: 'F2-06', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Ayarlanabilir uzun analiz bekleme sayacı (SO tabanlı)', hours: 3, deps: ['F2-03', 'F2-05'], target: 'Assets/_Project/Core/Time/ProcessTimer.cs', dod: 'Süreler MineralSO\'dan ayarlanıyor ([VS] için kısa preset, tam oyunda 5–10 dk ölçeği); bitince zil çalıyor.', status: 'todo', notes: '' },
+        { id: 'F2-07', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P0', title: 'Fiziksel Gemi Bakımı — 5 pas bölgesini fırçayla temizleme', hours: 4, deps: ['F1-04', 'F0-08'], target: 'Assets/_Project/Maintenance/RustSpot.cs', dod: 'Tel fırçayla pas lekeleri kademeli temizleniyor; görsel opaklık/renk değişiyor ve gemi bakım % güncelleniyor.', status: 'todo', notes: '' },
+        { id: 'F2-08', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P0', title: 'Fiziksel Gemi Bakımı — gövde çatlağı kaynaklama', hours: 4, deps: ['F1-04', 'F0-08'], target: 'Assets/_Project/Maintenance/HullLeak.cs', dod: 'Alt gövdedeki hasarlı nokta kaynak aracıyla kapatılıyor, ilerleme çubuğu ve kıvılcım tetikleniyor.', status: 'todo', notes: '' },
+        { id: 'F2-09', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P0', title: 'PowerGrid (bakımdan ayrı) — ortak benzin tankı ve bidon dolumu', hours: 3, deps: ['F1-04', 'F0-08'], target: 'Assets/_Project/PowerGrid/FuelTank.cs', dod: 'Benzin deposu seviyesi ibrede görünüyor ve yakıt bidonu etkileşimiyle doldurulabiliyor.', status: 'todo', notes: '' },
+        { id: 'F2-10', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P0', title: 'PowerGrid — şalterli güç dağıtım panosu', hours: 5, deps: ['F2-09'], target: 'Assets/_Project/PowerGrid/PowerDistributionPanel.cs', dod: 'Isıtma, Islak Lab ve Koridor Aydınlatması şalterleri ayrı ayrı aç/kapa yapılabiliyor; anlık tüketim hızı güncelleniyor.', status: 'todo', notes: '' },
+        { id: 'F2-11', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P0', title: 'PowerGrid — hat etkileri (karanlık, soğuk, makine Faulted)', hours: 3, deps: ['F2-10', 'F1-09', 'F2-01'], target: 'Assets/_Project/PowerGrid/PowerConsumer.cs', dod: 'Işık şalteri kapalıysa koridor kararıyor; ısı kapalıysa ısı düşüyor; lab elektriği kesilirse çalışan makine Faulted oluyor.', status: 'todo', notes: '' },
+        { id: 'F2-12', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Güç & Bakım', priority: 'P1', title: 'Survival (bakımdan ayrı) — hafif kişisel rasyon ve sıcak içecek', hours: 2.5, deps: ['F1-09'], target: 'Assets/_Project/Survival/RationSystem.cs', dod: 'Kahve/çorba kısa sıcak mola ve hafif tokluk veriyor; cezalandırıcı ani ölüm yok.', status: 'todo', notes: '' },
+        { id: 'F2-13', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Lab & Makineler', priority: 'P0', title: 'Satış / numune teslim kutusu ve kredi ekonomisi', hours: 3, deps: ['F2-04'], target: 'Assets/_Project/Lab/DeliveryTerminal.cs', dod: 'Analiz edilmiş Neralit teslim edilince saflık ve kalibrasyon çarpanıyla kredi kazanılıyor.', status: 'todo', notes: '' },
+        { id: 'F2-14', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Lab & Makineler', priority: 'P1', title: 'UpgradeSO ve 3 adet [VS] yükseltmesi', hours: 3.5, deps: ['F2-13', 'F1-08', 'F1-12', 'F2-06'], target: 'Assets/_Project/Data/Upgrades/UpgradeSO.cs', dod: 'Gelişmiş Kazma, Büyük O2 Tüpü ve Hızlı Analiz Modülü kredilerle satın alınıp oynanışı anında değiştiriyor.', status: 'todo', notes: '' },
+        { id: 'F2-15', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Altyapı & CLI', priority: 'P1', title: 'JSON kayıt & yükleme sistemi (SaveManager)', hours: 4, deps: ['F2-10', 'F2-14', 'F2-07', 'F2-08'], target: 'Assets/_Project/Core/Save/SaveManager.cs', dod: 'Gün, kredi, benzin, şalter durumu, temizlenen pas/kaynak ID ve upgrade listesi kaydedilip doğru yükleniyor.', status: 'todo', notes: '' },
+        { id: 'F2-16', phaseId: 'P2', week: 'Hafta 4', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P1', title: 'Minimal HUD ve diegetic göstergeler', hours: 3, deps: ['F1-08', 'F1-09', 'F2-10'], target: 'Assets/_Project/UI/HudController.cs', dod: 'Sadece O2, soğuk, elde tutulan öğe ve minimal etkileşim promptu; ekran temiz ve okunaklı.', status: 'todo', notes: '' },
+        { id: 'F2-17', phaseId: 'P2', week: 'Hafta 4 sonu', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: 'GREYBOX KAPISI (HARD GATE): 1. Gün saf döngü onayı', hours: 2.5, deps: ['F2-06', 'F2-11', 'F2-13', 'F2-15', 'F2-16'], target: 'Playtest · Git Tag v0.2-greybox-locked', dod: 'Küplerle Dal → Kaz → Ayarla → Beklerken Pas Sil/Kaynak/Güç Yönet → Sat → Yükselt döngüsü 3 kez keyifle bitti.', status: 'todo', notes: '' },
+
+        // FAZ 3 (11)
+        { id: 'F3-01', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Blender CLI — devasa low-poly gemi kabuğu ve boş koridorlar', hours: 8, deps: ['F2-17', 'F0-05'], target: 'Assets/_Project/Art/Models/Ship/', dod: 'Sabit greybox ölçülerine tam uyan dev dış gövde, kıç güverte, merdivenler ve karanlık iç koridor modülleri.', status: 'todo', notes: '' },
+        { id: 'F3-02', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Ayrı Islak Lab low-poly modelleri (Blender CLI: valfli tank & spektrometre)', hours: 6, deps: ['F2-17', 'F0-05'], target: 'Assets/_Project/Art/Models/Lab/', dod: 'Yıkama tankı, pirinç valfler, kalibrasyon düğmeli spektrometre, masa lambası ve kupa yerleştirildi (sonar/telsiz yok).', status: 'todo', notes: '' },
+        { id: 'F3-03', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P1', title: 'Güç dağıtım panosu, dalış rafı ve dış vinç silüeti', hours: 4, deps: ['F3-01'], target: 'Assets/_Project/Art/Models/Ship/', dod: 'Konsept 06 ve 07\'ye uygun şalter panosu, ekipman rafı, dalış merdiveni ve kıç ağır vinç silüeti eklendi.', status: 'todo', notes: '' },
+        { id: 'F3-04', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Retro pütürlü endüstriyel doku seti (256–512px)', hours: 4, deps: ['F3-01'], target: 'Assets/_Project/Art/Textures/', dod: 'Paslı çelik, boyalı sac, pirinç, buz ve kaya yüzeylerinde tutarlı retro doku dili var.', status: 'todo', notes: '' },
+        { id: 'F3-05', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Camsı açık pembe Neralit (#F4A7C3) shader ve kristal modelleri', hours: 4, deps: ['F2-17'], target: 'Assets/_Project/Art/Shaders/NeralitCrystal.shadergraph', dod: 'Yarı saydam, camsı yansımalı ve karanlıkta zarif parlayan imza pembe Neralit görünümü sağlandı.', status: 'todo', notes: '' },
+        { id: 'F3-06', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Arktik alacakaranlık, hafif aurora, sis ve tungsten iç ışık', hours: 4, deps: ['F3-01', 'F3-02'], target: 'Main_Arctic.unity · Lighting', dod: '#223344 soğuk dış dünya vs. #F0A84B sıcak sığınak kontrastı koridorlarda ve labda konseptlere sadık.', status: 'todo', notes: '' },
+        { id: 'F3-07', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P1', title: 'Su yüzeyi, yüzen low-poly buz kütleleri ve ışık hüzmeleri', hours: 4, deps: ['F3-06'], target: 'Assets/_Project/Art/Shaders/ArcticWater.shadergraph', dod: 'Su altında yukarıda geminin gölgesi ve buzların arasından süzülen turkuaz hüzmeler görünüyor.', status: 'todo', notes: '' },
+        { id: 'F3-08', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Dış ve gemi ambiyans sesleri (rüzgar, gıcırtı, jeneratör)', hours: 3, deps: ['F2-17'], target: 'Assets/_Project/Audio/Ambience/', dod: 'Güç şalterlerine bağlı jeneratör/ısı uğultusu ve dev boş gövde gıcırtısı dinamik çalışıyor.', status: 'todo', notes: '' },
+        { id: 'F3-09', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P0', title: 'Dokunsal iş sesleri (cam tınısı, valf/röle, pas, kaynak)', hours: 3, deps: ['F3-08'], target: 'Assets/_Project/Audio/SFX/', dod: 'Her fiziksel etkileşim (kazma, valf, şalter, fırça, kaynak) tatmin edici ses geri bildirimi veriyor.', status: 'todo', notes: '' },
+        { id: 'F3-10', phaseId: 'P3', week: 'Hafta 5', scope: 'VS', category: 'Sanat & Ses', priority: 'P1', title: 'Su altı ses katmanı ve dinamik low-pass filtre', hours: 2, deps: ['F3-08'], target: 'Assets/_Project/Audio/AudioZoneController.cs', dod: 'Suya girildiğinde ortam boğuklaşıyor, basınç uğultusu ve regülatör nefesi devreye giriyor.', status: 'todo', notes: '' },
+        { id: 'F3-11', phaseId: 'P3', week: 'Hafta 5 sonu', scope: 'VS', category: 'Vitrin & QA', priority: 'P1', title: 'URP post-processing (hafif dither/grain) ve 60+ FPS profili', hours: 3, deps: ['F3-06', 'F3-07'], target: 'Assets/_Project/Art/Settings/', dod: 'Profiler\'da gereksiz GC allocation yok, hedef donanımda stabil 60+ FPS alınıyor.', status: 'todo', notes: '' },
+
+        // FAZ 4 (8)
+        { id: 'F4-01', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: '1. Gün başlangıç & gün sonu özet ekranı', hours: 3, deps: ['F3-11'], target: 'Assets/_Project/UI/DaySummaryUI.cs', dod: 'Çıkarılan Neralit, ortalama saflık, bakım %, kalan benzin ve kazanılan kredi temiz özetleniyor.', status: 'todo', notes: '' },
+        { id: 'F4-02', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: 'Ana menü ve ayarlar (fare hassasiyeti, ses, retro efekt)', hours: 3.5, deps: ['F3-11'], target: 'Assets/_Project/UI/MainMenuUI.cs', dod: 'Devam Et / Yeni Gün / Ayarlar / Çıkış sorunsuz ve PlayerPrefs ile kalıcı.', status: 'todo', notes: '' },
+        { id: 'F4-03', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Çekirdek & Oyuncu', priority: 'P1', title: 'Organik onboarding (duvar notları, şalter/valf etiketleri)', hours: 3, deps: ['F3-02', 'F3-03'], target: 'Main_Arctic.unity · DiegeticNotes', dod: 'Metin duvarı olmadan ilk 3 dakikada oyuncu dalış, lab ve şalter panosunu doğal keşfediyor.', status: 'todo', notes: '' },
+        { id: 'F4-04', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: '3 tam playtest ve dengeleme (süre, benzin, kalibrasyon, O2)', hours: 4, deps: ['F4-01', 'F4-02', 'F4-03'], target: 'Playtest Notları · Data/Minerals/', dod: '12–18 dk [VS] akışında sıkıcı boşluk veya ani tıkanma kalmadı.', status: 'todo', notes: '' },
+        { id: 'F4-05', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: 'Edge-case ve bug temizliği (kesinti, Save/Load, düşen numune)', hours: 4, deps: ['F4-04'], target: 'Bugfix Pass', dod: 'Bilinen P0/P1 bug yok; analiz ortasında elektrik kesilirse/yüklenirse oyun kilitlenmiyor.', status: 'todo', notes: '' },
+        { id: 'F4-06', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P0', title: 'Temiz Windows x64 Release Build ve dış test', hours: 2, deps: ['F4-05'], target: 'Builds/NERALIT_VS_Win64/', dod: 'Editor dışında temiz klasörden açılıp baştan sona sıfır hatayla tamamlanıyor.', status: 'todo', notes: '' },
+        { id: 'F4-07', phaseId: 'P4', week: 'Hafta 6', scope: 'VS', category: 'Vitrin & QA', priority: 'P1', title: '60 sn atmosferik gameplay videosu ve 3 döngü GIF\'i', hours: 4, deps: ['F4-06'], target: 'Docs/Media/', dod: 'Gemi ölçeği, Neralit kazma ve lab kalibrasyonunu gösteren keskin GIF\'ler ve video hazır.', status: 'todo', notes: '' },
+        { id: 'F4-08', phaseId: 'P4', week: 'Hafta 6 sonu', scope: 'VS', category: 'Vitrin & QA', priority: 'P1', title: 'Itch.io Vertical Slice sayfası ve temiz GitHub README', hours: 3, deps: ['F4-07'], target: 'README.md · itch.io', dod: 'Mimari diyagram, çözülen mühendislik problemleri ve indirilebilir build yayında.', status: 'todo', notes: '' },
+
+        // MILESTONE 2: ALPHA (10)
+        { id: 'A2-01', phaseId: 'A2', week: 'Hafta 7–8', scope: 'ALPHA', category: 'Anlatı & İleri', priority: 'P0', title: 'Ayrı Komuta Odası (köprü altı): CRT sonar, osiloskop, telsiz', hours: 10, deps: ['F4-06'], target: 'Assets/Ship/Scripts/Sonar*.cs · Assets/_Project/CommandRoom/', dod: 'Konsept 05\'e uygun çalışan yeşil CRT sonar, dalga osiloskopu ve deniz telsizi konsolu kuruldu.', status: 'in_progress', notes: 'Sonar tarafı ShipPhysics\'te hazır (SonarScreen, SonarSensor, SonarBathymetry, SonarContactAudio); ayrı oda/osiloskop/telsiz [ALPHA]\'da eklenecek.' },
+        { id: 'A2-02', phaseId: 'A2', week: 'Hafta 8–9', scope: 'ALPHA', category: 'Çekirdek & Oyuncu', priority: 'P0', title: 'Gemi sürüşü, dümen, gaz kolu ve kaldırma kuvveti fiziği', hours: 12, deps: ['F4-06'], target: 'Assets/Ship/Scripts/ShipBuoyancy.cs · ShipHelm.cs · ShipDrive.cs', dod: 'Kararlı gemi kontrolü, dümen, gaz kolu ve dalga salınımı çalışıyor.', status: 'done', notes: 'ShipPhysics\'te mevcut: ShipBuoyancy, ShipDrive, ShipHelm, ShipCameraRig.' },
+        { id: 'A2-03', phaseId: 'A2', week: 'Hafta 9', scope: 'ALPHA', category: 'Güç & Bakım', priority: 'P1', title: 'Sektörler arası harita & PowerGrid sevk (propulsion) tüketimi', hours: 6, deps: ['A2-02', 'F2-10'], target: 'Assets/_Project/PowerGrid/PropulsionConsumer.cs', dod: 'Gemi motoru aynı benzin deposundan yakıt çekiyor; sektörler arası rota planlamak anlamlı.', status: 'todo', notes: '' },
+        { id: 'A2-04', phaseId: 'A2', week: 'Hafta 9–10', scope: 'ALPHA', category: 'Anlatı & İleri', priority: 'P0', title: 'Firewatch tarzı seçimli telsiz diyalog sistemi (Nivi — Perde 1)', hours: 10, deps: ['A2-01'], target: 'Assets/_Project/Radio/ · Data/Radio/', dod: 'Zamanlı/esnek 2–3 yanıtlı konuşmalar, sessizlik seçeneği ve ilişki bayrakları JSON kaydına bağlı.', status: 'todo', notes: '' },
+        { id: 'A2-05', phaseId: 'A2', week: 'Hafta 10–11', scope: 'ALPHA', category: 'Anlatı & İleri', priority: 'P1', title: 'Anomali Direktörü (sonar blipi, telsiz paraziti, koridor sesleri)', hours: 8, deps: ['A2-01', 'A2-04'], target: 'Assets/_Project/CommandRoom/AnomalyDirector.cs', dod: 'Altın orana (%5) uygun, rastgele değil hikâye/saflık tetiklemeli tekinsiz olaylar çalışıyor.', status: 'todo', notes: '' },
+        { id: 'A2-06', phaseId: 'A2', week: 'Hafta 11', scope: 'ALPHA', category: 'Dalış & Neralit', priority: 'P0', title: 'Geliştirilmiş termal dalış takımı ve pnömatik kırıcı (25–65m)', hours: 8, deps: ['F4-06'], target: 'Assets/_Project/Diving/PneumaticBreaker.cs', dod: 'Daha derin B-sınıfı damarlara ulaşmayı sağlayan soğuk koruması ve hızlı kırma aracı çalışıyor.', status: 'todo', notes: '' },
+        { id: 'A2-07', phaseId: 'A2', week: 'Hafta 11–12', scope: 'ALPHA', category: 'Anlatı & İleri', priority: 'P1', title: 'İlk su altı batık gemisi, ses kasetleri ve arşiv bulmacası', hours: 10, deps: ['A2-06'], target: 'Assets/_Project/Puzzles/', dod: 'Batıktan toplanan kasetler arşiv/komuta odasında dinlenip ilk gizem zincirini çözüyor.', status: 'todo', notes: '' },
+        { id: 'A2-08', phaseId: 'A2', week: 'Hafta 12', scope: 'ALPHA', category: 'Lab & Makineler', priority: 'P1', title: 'Ultrasonik Ayırıcı makinesi (saf çekirdek mini-oyunu)', hours: 6, deps: ['F2-06'], target: 'Assets/_Project/Lab/UltrasonicSeparator.cs', dod: 'Aşırı güç kristali çatlatırken doğru denge yüksek saflıklı Neralit çekirdeğini koruyor.', status: 'todo', notes: '' },
+        { id: 'A2-09', phaseId: 'A2', week: 'Hafta 13', scope: 'ALPHA', category: 'Güç & Bakım', priority: 'P1', title: 'Kilitli mürettabat kamaralarının açılması ve cozy dekorasyon', hours: 8, deps: ['F3-01', 'F2-13'], target: 'Assets/_Project/Ship/RoomCustomization.cs', dod: 'Satın alınan lamba, poster, bitki, plak/kaset ve raflar boş geniş odalara yerleştirilebiliyor.', status: 'todo', notes: '' },
+        { id: 'A2-10', phaseId: 'A2', week: 'Hafta 14', scope: 'ALPHA', category: 'Vitrin & QA', priority: 'P1', title: '3–5 oyun günlük Alpha Demo build ve itch.io güncellemesi', hours: 5, deps: ['A2-04', 'A2-05', 'A2-07', 'A2-09'], target: 'Builds/NERALIT_Alpha_Win64/', dod: 'Topluluk geri bildirimi almaya hazır, dengelenmiş 3–5 günlük oynanabilir demo yayında.', status: 'todo', notes: '' },
+
+        // MILESTONE 3: FULL (8)
+        { id: 'M3-01', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Dalış & Neralit', priority: 'P0', title: 'Kıç güverte ağır vinci (Davit Crane) ile mini denizaltı indirme/çekme', hours: 10, deps: ['A2-10', 'F3-03'], target: 'Assets/_Project/Submersible/DavitCraneController.cs', dod: 'Moonpool olmadan kıç vinç üzerinden güvenli indirme, kenetleme ve güverteye çekme çalışıyor.', status: 'todo', notes: '' },
+        { id: 'M3-02', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Dalış & Neralit', priority: 'P0', title: 'Tek kişilik analog mini denizaltı (balast, çift far, iç CRT sonar)', hours: 16, deps: ['M3-01'], target: 'Assets/_Project/Submersible/MiniSubController.cs', dod: 'Basınç limiti, balast fiziği, çift far hüzmesi ve sınırlı görüşlü kokpit sürüşü tamam.', status: 'todo', notes: '' },
+        { id: 'M3-03', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Dalış & Neralit', priority: 'P0', title: 'Uzanan kablo/mekanik kol + dönen kesici başlık (Rotary Cutter)', hours: 14, deps: ['M3-02'], target: 'Assets/_Project/Submersible/RotaryCutterArm.cs', dod: 'Denizaltı içinden uzatılan eklemli kol ve dönen disk başlıkla derin Neralit damarları doğrudan kesiliyor.', status: 'todo', notes: '' },
+        { id: 'M3-04', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Dalış & Neralit', priority: 'P0', title: '65–250m derin Arktik çukurları, A/S-sınıfı damarlar ("Cam Kalp")', hours: 14, deps: ['M3-03'], target: 'Assets/_Project/Art/Models/Environment/ · Data/Minerals/', dod: 'Derin uçurumlar, yeni batık alanları ve yüksek değerli rezonant Neralit damarları yerleşti.', status: 'todo', notes: '' },
+        { id: 'M3-05', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Anlatı & İleri', priority: 'P1', title: 'Hidrofon ve osiloskop frekans eşleştirme bulmacaları', hours: 10, deps: ['M3-04', 'A2-01'], target: 'Assets/_Project/Puzzles/ResonancePuzzle.cs', dod: 'S-sınıfı Neralit sinyalleri Komuta Odası osiloskobuyla çözülüp ana gizemi ilerletiyor.', status: 'todo', notes: '' },
+        { id: 'M3-06', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Anlatı & İleri', priority: 'P0', title: 'Tam 3 perdelik telsiz romantizm arkı ve kutup hava sistemi', hours: 16, deps: ['A2-04', 'M3-05'], target: 'Assets/_Project/Radio/ · Ship/WeatherSystem.cs', dod: 'Fırtına, ağır buzlanma, güneşsiz kutup gecesi ve Nivi ile tam duygusal ark tamamlandı.', status: 'todo', notes: '' },
+        { id: 'M3-07', phaseId: 'M3', week: 'Alpha Sonrası', scope: 'FULL', category: 'Anlatı & İleri', priority: 'P0', title: 'Final sekansı: kutup gecesi krizi ve Nuuk limanında kavuşma', hours: 10, deps: ['M3-06'], target: 'Assets/_Project/Scenes/ · EndingSequence', dod: 'Duygusal ve atmosferik kapanış sekansı baştan sona sorunsuz oynanıyor.', status: 'todo', notes: '' },
+        { id: 'M3-08', phaseId: 'M3', week: 'Çıkış', scope: 'FULL', category: 'Vitrin & QA', priority: 'P1', title: 'Steam mağaza sayfası, başarımlar, TR/EN lokalizasyon ve çıkış paketi', hours: 14, deps: ['M3-07'], target: 'Release/Steam/', dod: 'Steam sayfası, kapsül görselleri, tam TR/EN metinler ve final QA onayı tamam.', status: 'todo', notes: '' }
+      ];
+
+      // State
+      let state = loadState();
+      let activeTab = 'todo';
+      let activeScope = 'ALL';
+      let collapsedPhases = new Set(['A2', 'M3']);
+      let expandedTaskIds = new Set();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tasks)) {
+              const savedMap = new Map(parsed.tasks.map(t => [t.id, t]));
+              const defaultIds = new Set(DEFAULT_TASKS.map(t => t.id));
+              const merged = DEFAULT_TASKS.map(def => {
+                const prev = savedMap.get(def.id);
+                if (!prev) return Object.assign({}, def, { deps: def.deps.slice() });
+                const isAutoUpgrade = def.status !== 'todo' && prev.status === 'todo';
+                return Object.assign({}, def, {
+                  deps: def.deps.slice(),
+                  status: isAutoUpgrade ? def.status : (prev.status || def.status),
+                  notes: (prev.notes && prev.notes.trim()) ? prev.notes : def.notes
+                });
+              });
+              parsed.tasks.forEach(t => {
+                if (!defaultIds.has(t.id)) merged.push(t);
+              });
+              return {
+                tasks: merged,
+                burnout: parsed.burnout || {}
+              };
+            }
+          }
+        } catch (e) { /* ignore corrupt storage */ }
+        return {
+          tasks: DEFAULT_TASKS.map(t => Object.assign({}, t, { deps: t.deps.slice() })),
+          burnout: {}
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const ind = document.getElementById('save-indicator');
+          if (ind) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            ind.textContent = 'Kaydedildi · ' + hh + ':' + mm + ':' + ss;
+          }
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getPhaseById(id) {
+        return PHASES.find(p => p.id === id) || PHASES[0];
+      }
+
+      function statusLabel(s) {
+        if (s === 'done') return 'Tamamlandı';
+        if (s === 'in_progress') return 'Devam Ediyor';
+        if (s === 'blocked') return 'Bloklu';
+        return 'Yapılacak';
+      }
+
+      function statusStyle(s) {
+        if (s === 'done') return 'background-color: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent);';
+        if (s === 'in_progress') return 'background-color: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent);';
+        if (s === 'blocked') return 'background-color: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, transparent);';
+        return 'background-color: var(--secondary); color: var(--muted-foreground); border-color: var(--border);';
+      }
+
+      function scopeStyle(sc) {
+        if (sc === 'VS') return 'background-color: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 40%, transparent);';
+        if (sc === 'ALPHA') return 'background-color: color-mix(in srgb, var(--chart-3) 16%, transparent); color: var(--chart-3); border-color: color-mix(in srgb, var(--chart-3) 40%, transparent);';
+        return 'background-color: color-mix(in srgb, var(--chart-4) 16%, transparent); color: var(--chart-4); border-color: color-mix(in srgb, var(--chart-4) 40%, transparent);';
+      }
+
+      function priorityStyle(pr) {
+        if (pr === 'P0') return 'background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, transparent);';
+        if (pr === 'P1') return 'background-color: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);';
+        return 'background-color: var(--secondary); color: var(--muted-foreground); border-color: var(--border);';
+      }
+
+      function populateCategorySelects() {
+        const cats = Array.from(new Set(state.tasks.map(t => t.category))).sort((a, b) => a.localeCompare(b, 'tr'));
+        const filterCat = document.getElementById('filter-category');
+        const prev = filterCat.value || 'ALL';
+        filterCat.innerHTML = '<option value="ALL">Tüm Kategoriler</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        filterCat.value = cats.includes(prev) ? prev : 'ALL';
+
+        const modalPhase = document.getElementById('modal-phase-select');
+        modalPhase.innerHTML = PHASES.map(p => `<option value="${p.id}">${escapeHtml(p.shortName)}</option>`).join('');
+
+        const modalCat = document.getElementById('modal-cat-select');
+        modalCat.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+
+      function getFilteredTasks() {
+        const search = (document.getElementById('filter-search').value || '').trim().toLocaleLowerCase('tr');
+        const cat = document.getElementById('filter-category').value;
+        const prio = document.getElementById('filter-priority').value;
+        const stat = document.getElementById('filter-status').value;
+
+        return state.tasks.filter(t => {
+          if (activeScope !== 'ALL' && t.scope !== activeScope) return false;
+          if (cat !== 'ALL' && t.category !== cat) return false;
+          if (prio !== 'ALL' && t.priority !== prio) return false;
+          if (stat !== 'ALL' && t.status !== stat) return false;
+          if (search) {
+            const hay = (t.id + ' ' + t.title + ' ' + t.category + ' ' + (t.target || '') + ' ' + (t.dod || '') + ' ' + (t.notes || '')).toLocaleLowerCase('tr');
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+      }
+
+      function fmtHours(h) {
+        return Number.isInteger(h) ? h + ' sa' : h.toFixed(1).replace('.', ',') + ' sa';
+      }
+
+      function renderKPIs() {
+        const all = state.tasks;
+        const vs = all.filter(t => t.scope === 'VS');
+        const alpha = all.filter(t => t.scope === 'ALPHA');
+        const full = all.filter(t => t.scope === 'FULL');
+
+        document.getElementById('count-all').textContent = all.length;
+        document.getElementById('count-vs').textContent = vs.length;
+        document.getElementById('count-alpha').textContent = alpha.length;
+        document.getElementById('count-full').textContent = full.length;
+
+        const vsDone = vs.filter(t => t.status === 'done').length;
+        const vsPct = vs.length ? Math.round((vsDone / vs.length) * 100) : 0;
+        document.getElementById('kpi-vs-pct').textContent = vsPct + '%';
+        document.getElementById('kpi-vs-bar').style.width = vsPct + '%';
+        document.getElementById('kpi-vs-sub').textContent = `${vsDone} / ${vs.length} görev tamamlandı`;
+
+        document.getElementById('kpi-done').textContent = all.filter(t => t.status === 'done').length;
+        document.getElementById('kpi-prog').textContent = all.filter(t => t.status === 'in_progress').length;
+        document.getElementById('kpi-blocked').textContent = all.filter(t => t.status === 'blocked').length;
+
+        const vsRem = vs.filter(t => t.status !== 'done').reduce((acc, t) => acc + Number(t.hours || 0), 0);
+        const totalAll = all.reduce((acc, t) => acc + Number(t.hours || 0), 0);
+        const totalRem = all.filter(t => t.status !== 'done').reduce((acc, t) => acc + Number(t.hours || 0), 0);
+        document.getElementById('kpi-vs-hours').textContent = fmtHours(vsRem);
+        document.getElementById('kpi-total-hours').textContent = `Toplam kalan: ${fmtHours(totalRem)} / ${fmtHours(totalAll)}`;
+
+        const gate = all.find(t => t.id === 'F2-17');
+        const gateDone = gate && gate.status === 'done';
+        const dot = document.getElementById('kpi-gate-dot');
+        const gTitle = document.getElementById('kpi-gate-title');
+        const gDesc = document.getElementById('kpi-gate-desc');
+        if (gateDone) {
+          dot.style.backgroundColor = 'var(--success)';
+          gTitle.textContent = 'GEÇİLDİ — Sanata Hazır!';
+          gTitle.style.color = 'var(--success)';
+          gDesc.textContent = '1. gün çekirdek döngüsü onaylandı. Faz 3 retro low-poly geçişine geçebilirsin.';
+        } else {
+          dot.style.backgroundColor = 'var(--warning)';
+          gTitle.textContent = gate && gate.status === 'in_progress' ? 'Test Ediliyor' : 'Bekliyor';
+          gTitle.style.color = 'var(--foreground)';
+          gDesc.textContent = '1. gün döngüsü küplerle onaylanmadan sanat fazına geçme.';
+        }
+      }
+
+      function renderTodoList() {
+        const container = document.getElementById('view-todo');
+        const filtered = getFilteredTasks();
+        const taskMap = new Map(state.tasks.map(t => [t.id, t]));
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-xs text-[var(--muted-foreground)]">Seçili filtrelere uyan görev bulunamadı.</div>`;
+          return;
+        }
+
+        const html = PHASES.map(phase => {
+          const phaseTasks = filtered.filter(t => t.phaseId === phase.id);
+          if (!phaseTasks.length) return '';
+
+          const allPhaseTasks = state.tasks.filter(t => t.phaseId === phase.id);
+          const doneCount = allPhaseTasks.filter(t => t.status === 'done').length;
+          const pct = allPhaseTasks.length ? Math.round((doneCount / allPhaseTasks.length) * 100) : 0;
+          const remHours = allPhaseTasks.filter(t => t.status !== 'done').reduce((a, b) => a + Number(b.hours || 0), 0);
+          const isCollapsed = collapsedPhases.has(phase.id);
+
+          const rows = phaseTasks.map(t => {
+            const isExpanded = expandedTaskIds.has(t.id);
+            const checked = t.status === 'done';
+            const isGate = t.id === 'F2-17';
+
+            const depBadges = (t.deps && t.deps.length)
+              ? t.deps.map(did => {
+                  const dt = taskMap.get(did);
+                  const ok = dt && dt.status === 'done';
+                  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono border" style="${ok ? 'color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background-color: color-mix(in srgb, var(--success) 10%, transparent);' : 'color: var(--muted-foreground); border-color: var(--border); background-color: var(--secondary);'}">${ok ? '✓' : '○'} ${escapeHtml(did)}</span>`;
+                }).join(' ')
+              : '<span class="text-xs text-[var(--muted-foreground)]">Bağımlılık yok</span>';
+
+            return `
+              <div class="border-t border-[var(--card-border)] ${isGate ? 'bg-[var(--secondary)]' : ''}" data-task-card="${escapeHtml(t.id)}">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 sm:px-4 hover:bg-[var(--secondary)] transition">
+                  <div class="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
+                    <input type="checkbox" data-action="toggle-check" data-id="${escapeHtml(t.id)}" ${checked ? 'checked' : ''} class="mt-0.5 sm:mt-0 w-4 h-4 rounded accent-[var(--primary)] shrink-0 cursor-pointer" />
+                    <button type="button" data-action="toggle-expand" data-id="${escapeHtml(t.id)}" class="flex-1 min-w-0 text-left cursor-pointer space-y-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-mono text-xs font-semibold text-[var(--muted-foreground)]">${escapeHtml(t.id)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-xs font-semibold border" style="${scopeStyle(t.scope)}">[${escapeHtml(t.scope)}]</span>
+                        <span class="px-1.5 py-0.5 rounded text-xs font-semibold border" style="${priorityStyle(t.priority)}">${escapeHtml(t.priority)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">${escapeHtml(t.category)}</span>
+                        <span class="text-xs text-[var(--muted-foreground)] font-mono">${escapeHtml(t.week)}</span>
+                      </div>
+                      <div class="text-sm font-medium ${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${escapeHtml(t.title)}</div>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between sm:justify-end gap-2 pl-6 sm:pl-0 shrink-0">
+                    <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${fmtHours(Number(t.hours || 0))}</span>
+                    <select data-action="change-status" data-id="${escapeHtml(t.id)}" class="px-2 py-1 rounded-md text-xs font-medium border cursor-pointer" style="${statusStyle(t.status)}">
+                      <option value="todo" ${t.status === 'todo' ? 'selected' : ''}>Yapılacak</option>
+                      <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>Devam Ediyor</option>
+                      <option value="blocked" ${t.status === 'blocked' ? 'selected' : ''}>Bloklu</option>
+                      <option value="done" ${t.status === 'done' ? 'selected' : ''}>Tamamlandı</option>
+                    </select>
+                    <button type="button" data-action="toggle-expand" data-id="${escapeHtml(t.id)}" class="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" title="Detayları aç/kapa">
+                      <svg class="w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                ${isExpanded ? `
+                <div class="px-4 pb-4 pt-2 sm:pl-10 space-y-3 bg-[var(--background)] border-t border-[var(--card-border)]">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="space-y-1">
+                      <div class="font-semibold text-[var(--muted-foreground)]">Bitti Kriteri (Definition of Done)</div>
+                      <p class="text-[var(--foreground)] leading-relaxed">${escapeHtml(t.dod || 'Tanımlanmadı.')}</p>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="font-semibold text-[var(--muted-foreground)]">Hedef Klasör / Script</div>
+                      <code class="block px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--code-foreground)] break-all">${escapeHtml(t.target || '—')}</code>
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-xs font-semibold text-[var(--muted-foreground)]">Bağımlılıklar</div>
+                    <div class="flex flex-wrap gap-1.5">${depBadges}</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                      <label class="text-xs font-semibold text-[var(--muted-foreground)]">Kişisel Notlar</label>
+                      <button type="button" data-action="delete-task" data-id="${escapeHtml(t.id)}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">Görevi Sil</button>
+                    </div>
+                    <textarea data-action="edit-notes" data-id="${escapeHtml(t.id)}" rows="2" placeholder="Uygulama notu, bug detayı veya mülakat hatırlatması..." class="w-full px-3 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none">${escapeHtml(t.notes || '')}</textarea>
+                  </div>
+                </div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden" data-phase-section="${phase.id}">
+              <button type="button" data-action="toggle-phase" data-phase="${phase.id}" class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[var(--secondary)] transition cursor-pointer">
+                <div class="flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 shrink-0 text-[var(--muted-foreground)] transition-transform ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="px-1.5 py-0.5 rounded text-xs font-semibold border shrink-0" style="${scopeStyle(phase.scope)}">[${phase.scope}]</span>
+                  <h2 class="text-sm font-bold text-[var(--foreground)] truncate">${escapeHtml(phase.name)}</h2>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0 hidden md:inline">· ${escapeHtml(phase.week)}</span>
+                </div>
+                <div class="flex items-center gap-3 pl-6 sm:pl-0 shrink-0">
+                  <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${doneCount}/${allPhaseTasks.length} · kalan ${fmtHours(remHours)}</span>
+                  <div class="w-24 h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${pct}%; background-color: ${pct === 100 ? 'var(--success)' : phase.scope === 'VS' ? 'var(--primary)' : phase.scope === 'ALPHA' ? 'var(--chart-3)' : 'var(--chart-4)'};"></div>
+                  </div>
+                  <span class="text-xs font-mono font-semibold tabular-nums text-[var(--foreground)] w-9 text-right">${pct}%</span>
+                </div>
+              </button>
+              <div class="${isCollapsed ? 'hidden' : ''}">${rows}</div>
+            </section>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+      }
+
+      function renderTimeline() {
+        const container = document.getElementById('timeline-container');
+        const cols = [
+          'H0 (G1–3)', 'Hafta 1', 'Hafta 2', 'Hafta 3', 'Hafta 4', 'Hafta 5', 'Hafta 6',
+          'ALPHA (+6–8H)', '', 'FULL (Derinlik)', ''
+        ];
+        const totalUnits = 11;
+        const gateLeftPct = (4.7 / totalUnits) * 100;
+
+        const headerCells = cols.map(c => `<div class="text-xs font-mono text-[var(--muted-foreground)] text-center truncate px-1">${escapeHtml(c)}</div>`).join('');
+
+        const rows = PHASES.map(phase => {
+          const pTasks = state.tasks.filter(t => t.phaseId === phase.id);
+          const done = pTasks.filter(t => t.status === 'done').length;
+          const totalH = pTasks.reduce((a, b) => a + Number(b.hours || 0), 0);
+          const pct = pTasks.length ? Math.round((done / pTasks.length) * 100) : 0;
+          const leftPct = (phase.startCol / totalUnits) * 100;
+          const widthPct = (phase.spanCol / totalUnits) * 100;
+          const colorVar = phase.scope === 'VS' ? 'var(--primary)' : phase.scope === 'ALPHA' ? 'var(--chart-3)' : 'var(--chart-4)';
+
+          return `
+            <div class="flex items-center gap-3 py-2 border-t border-[var(--card-border)]">
+              <button type="button" data-action="jump-phase" data-phase="${phase.id}" class="w-48 shrink-0 text-left hover:underline cursor-pointer">
+                <div class="text-xs font-semibold text-[var(--foreground)] truncate">${escapeHtml(phase.shortName)}</div>
+                <div class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">${done}/${pTasks.length} görev · ${fmtHours(totalH)}</div>
+              </button>
+              <div class="relative flex-1 h-9 rounded-lg bg-[var(--secondary)] overflow-hidden">
+                <button type="button" data-action="jump-phase" data-phase="${phase.id}" title="${escapeHtml(phase.name)} (${pct}%)" class="absolute top-1 bottom-1 rounded-md border overflow-hidden cursor-pointer text-left transition hover:opacity-90" style="left:${leftPct}%; width:${widthPct}%; border-color: ${colorVar}; background-color: color-mix(in srgb, ${colorVar} 20%, transparent);">
+                  <div class="h-full transition-all" style="width:${pct}%; background-color: ${colorVar}; opacity: 0.85;"></div>
+                  <span class="absolute inset-0 flex items-center justify-center text-xs font-mono font-bold text-[var(--foreground)] drop-shadow-sm">${pct}%</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="min-w-[780px] relative">
+            <div class="flex items-center gap-3 pb-2">
+              <div class="w-48 shrink-0 text-xs font-semibold text-[var(--muted-foreground)]">Faz / Sprint</div>
+              <div class="flex-1 grid grid-cols-11 gap-0 relative">${headerCells}</div>
+            </div>
+            <div class="relative">
+              ${rows}
+              <div class="pointer-events-none absolute top-0 bottom-0" style="left: calc(12rem + 0.75rem + (100% - 12.75rem) * ${(gateLeftPct / 100).toFixed(4)}); border-left: 2px dashed var(--warning);">
+                <span class="absolute -top-5 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: var(--warning); color: var(--background);">Greybox Kapısı</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderKanban() {
+        const container = document.getElementById('kanban-container');
+        const filtered = getFilteredTasks();
+        const columns = [
+          { key: 'todo', label: 'Yapılacak', color: 'var(--muted-foreground)' },
+          { key: 'in_progress', label: 'Devam Ediyor', color: 'var(--warning)' },
+          { key: 'blocked', label: 'Bloklu', color: 'var(--error)' },
+          { key: 'done', label: 'Tamamlandı', color: 'var(--success)' }
+        ];
+
+        container.innerHTML = columns.map(col => {
+          const items = filtered.filter(t => t.status === col.key);
+          const cards = items.map(t => {
+            const moveBtns = columns
+              .filter(c => c.key !== col.key)
+              .map(c => `<button type="button" data-action="move-status" data-id="${escapeHtml(t.id)}" data-status="${c.key}" class="px-1.5 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">${escapeHtml(c.label.split(' ')[0])}</button>`)
+              .join('');
+
+            return `
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono text-xs font-semibold text-[var(--muted-foreground)]">${escapeHtml(t.id)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-xs font-semibold border" style="${scopeStyle(t.scope)}">[${escapeHtml(t.scope)}]</span>
+                  </div>
+                  <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${fmtHours(Number(t.hours || 0))}</span>
+                </div>
+                <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${escapeHtml(t.title)}</div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
+                  <span class="px-1.5 py-0.5 rounded text-xs border" style="${priorityStyle(t.priority)}">${escapeHtml(t.priority)}</span>
+                  <div class="flex flex-wrap gap-1">${moveBtns}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5 flex flex-col">
+              <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${col.color};"></span>
+                  <h3 class="text-xs font-bold text-[var(--foreground)]">${col.label}</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-[var(--secondary)] text-[var(--foreground)]">${items.length}</span>
+              </div>
+              <div class="space-y-2">${cards || '<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">Görev yok</div>'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCriticalPath() {
+        const chainEl = document.getElementById('critical-chain');
+        const nodes = [
+          { id: 'P0', label: 'Faz 0', sub: 'CLI & Dev Gemi' },
+          { id: 'P1', label: 'Faz 1', sub: 'Oyuncu & Sığ Dalış' },
+          { id: 'P2', label: 'Faz 2', sub: 'Lab, Güç & Bakım' },
+          { id: 'GATE', label: 'GREYBOX', sub: 'F2-17 Kapısı' },
+          { id: 'P3', label: 'Faz 3', sub: 'Sanat & Ses' },
+          { id: 'P4', label: 'Faz 4', sub: '[VS] Vitrin' },
+          { id: 'A2', label: 'ALPHA', sub: 'Komuta & Telsiz' },
+          { id: 'M3', label: 'FULL', sub: 'Vinçli Denizaltı' }
+        ];
+
+        const chainHtml = nodes.map((n, idx) => {
+          let pct = 0;
+          let accent = 'var(--primary)';
+          if (n.id === 'GATE') {
+            const g = state.tasks.find(t => t.id === 'F2-17');
+            pct = g && g.status === 'done' ? 100 : 0;
+            accent = pct === 100 ? 'var(--success)' : 'var(--warning)';
+          } else {
+            const pts = state.tasks.filter(t => t.phaseId === n.id);
+            const done = pts.filter(t => t.status === 'done').length;
+            pct = pts.length ? Math.round((done / pts.length) * 100) : 0;
+            if (n.id === 'A2') accent = 'var(--chart-3)';
+            if (n.id === 'M3') accent = 'var(--chart-4)';
+            if (pct === 100) accent = 'var(--success)';
+          }
+
+          const box = `
+            <button type="button" ${n.id !== 'GATE' ? `data-action="jump-phase" data-phase="${n.id}"` : ''} class="shrink-0 w-32 rounded-xl border p-3 text-left space-y-1.5 cursor-pointer hover:opacity-90 transition" style="border-color: ${accent}; background-color: color-mix(in srgb, ${accent} 10%, var(--card));">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold font-mono" style="color: ${accent};">${n.label}</span>
+                <span class="text-xs font-mono font-bold tabular-nums text-[var(--foreground)]">${pct}%</span>
+              </div>
+              <div class="text-xs font-medium text-[var(--foreground)] leading-tight">${n.sub}</div>
+              <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%; background-color: ${accent};"></div>
+              </div>
+            </button>
+          `;
+          const arrow = idx < nodes.length - 1 ? `<span class="text-[var(--muted-foreground)] font-bold shrink-0 px-0.5">→</span>` : '';
+          return box + arrow;
+        }).join('');
+
+        chainEl.innerHTML = `<div class="flex items-center gap-1 min-w-max">${chainHtml}</div>`;
+
+        // Anti-burnout checklist
+        const burnEl = document.getElementById('burnout-checklist');
+        burnEl.innerHTML = BURNOUT_ITEMS.map(item => {
+          const checked = !!state.burnout[item.id];
+          return `
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:bg-[var(--secondary)] transition">
+              <input type="checkbox" data-action="toggle-burnout" data-id="${item.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[var(--success)] shrink-0 cursor-pointer" />
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs font-semibold ${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${escapeHtml(item.title)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(item.desc)}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        // Category effort bars
+        const catEl = document.getElementById('category-bars');
+        const scopedTasks = activeScope === 'ALL' ? state.tasks : state.tasks.filter(t => t.scope === activeScope);
+        const catMap = {};
+        scopedTasks.forEach(t => {
+          if (!catMap[t.category]) catMap[t.category] = { total: 0, done: 0 };
+          const h = Number(t.hours || 0);
+          catMap[t.category].total += h;
+          if (t.status === 'done') catMap[t.category].done += h;
+        });
+        const entries = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total);
+        const maxH = Math.max(1, ...entries.map(e => e[1].total));
+        const series = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+
+        catEl.innerHTML = entries.map(([cat, vals], i) => {
+          const wTotal = (vals.total / maxH) * 100;
+          const wDone = vals.total ? (vals.done / maxH) * 100 : 0;
+          const c = series[i % series.length];
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
+                <span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0 ml-2">${fmtHours(vals.done)} / ${fmtHours(vals.total)}</span>
+              </div>
+              <div class="relative w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div class="absolute inset-y-0 left-0 rounded-full opacity-30" style="width:${wTotal}%; background-color: ${c};"></div>
+                <div class="absolute inset-y-0 left-0 rounded-full" style="width:${wDone}%; background-color: ${c};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderKPIs();
+        if (activeTab === 'todo') renderTodoList();
+        if (activeTab === 'timeline') renderTimeline();
+        if (activeTab === 'kanban') renderKanban();
+        if (activeTab === 'critical') renderCriticalPath();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.dataset.active = String(btn.dataset.tab === tab);
+        });
+        document.getElementById('view-todo').classList.toggle('hidden', tab !== 'todo');
+        document.getElementById('view-timeline').classList.toggle('hidden', tab !== 'timeline');
+        document.getElementById('view-kanban').classList.toggle('hidden', tab !== 'kanban');
+        document.getElementById('view-critical').classList.toggle('hidden', tab !== 'critical');
+        document.getElementById('filter-bar').classList.toggle('hidden', tab === 'timeline' || tab === 'critical');
+        renderAll();
+      }
+
+      function exportCSV() {
+        const headers = ['ID', 'Faz', 'Hafta', 'Kapsam', 'Kategori', 'Öncelik', 'Görev Başlığı', 'Tahmini Saat', 'Bağımlılıklar', 'Hedef Klasör / Script', 'Bitti Kriteri (DoD)', 'Durum', 'Notlar'];
+        const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+        const rows = [headers.map(esc).join(';')];
+        state.tasks.forEach(t => {
+          const p = getPhaseById(t.phaseId);
+          rows.push([
+            t.id,
+            p.shortName,
+            t.week,
+            t.scope,
+            t.category,
+            t.priority,
+            t.title,
+            String(t.hours).replace('.', ','),
+            (t.deps || []).join(', '),
+            t.target,
+            t.dod,
+            statusLabel(t.status),
+            t.notes || ''
+          ].map(esc).join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'NERALIT_Roadmap_Export.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'NERALIT_Roadmap_Yedek.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Wire static listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.scope-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeScope = btn.dataset.scope;
+          document.querySelectorAll('.scope-pill').forEach(b => b.dataset.active = String(b.dataset.scope === activeScope));
+          renderAll();
+        });
+      });
+
+      ['filter-search', 'filter-category', 'filter-priority', 'filter-status'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => renderAll());
+        document.getElementById(id).addEventListener('change', () => renderAll());
+      });
+
+      document.getElementById('btn-clear-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-category').value = 'ALL';
+        document.getElementById('filter-priority').value = 'ALL';
+        document.getElementById('filter-status').value = 'ALL';
+        activeScope = 'ALL';
+        document.querySelectorAll('.scope-pill').forEach(b => b.dataset.active = String(b.dataset.scope === 'ALL'));
+        renderAll();
+      });
+
+      document.getElementById('btn-toggle-all-phases').addEventListener('click', () => {
+        if (collapsedPhases.size >= PHASES.length / 2) {
+          collapsedPhases.clear();
+        } else {
+          PHASES.forEach(p => collapsedPhases.add(p.id));
+        }
+        renderTodoList();
+      });
+
+      document.getElementById('btn-toggle-filters').addEventListener('click', () => {
+        const fc = document.getElementById('filter-controls');
+        fc.classList.toggle('hidden');
+        fc.classList.toggle('grid');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && Array.isArray(parsed.tasks)) {
+              state = { tasks: parsed.tasks, burnout: parsed.burnout || {} };
+              populateCategorySelects();
+              saveState();
+              renderAll();
+            } else {
+              alert('Geçersiz JSON yedek dosyası.');
+            }
+          } catch (err) {
+            alert('Dosya okunamadı.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (!confirm('Tüm işaretlerin, notların ve özel görevlerin sıfırlansın mı?')) return;
+        state = {
+          tasks: DEFAULT_TASKS.map(t => Object.assign({}, t, { deps: t.deps.slice() })),
+          burnout: {}
+        };
+        expandedTaskIds.clear();
+        collapsedPhases = new Set(['A2', 'M3']);
+        populateCategorySelects();
+        saveState();
+        renderAll();
+      });
+
+      // Modal logic
+      const modal = document.getElementById('modal-add');
+      const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+      const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('btn-add-task').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('form-add-task').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const phaseId = String(fd.get('phaseId'));
+        const existing = state.tasks.filter(t => t.phaseId === phaseId).length + 1;
+        const phaseObj = getPhaseById(phaseId);
+        const newTask = {
+          id: phaseId + '-C' + String(existing).padStart(2, '0'),
+          phaseId,
+          week: phaseObj.week,
+          scope: String(fd.get('scope')),
+          category: String(fd.get('category')),
+          priority: String(fd.get('priority')),
+          title: String(fd.get('title')).trim(),
+          hours: Math.max(0.5, Number(fd.get('hours')) || 2),
+          deps: [],
+          target: String(fd.get('target') || '').trim(),
+          dod: String(fd.get('dod') || '').trim(),
+          status: 'todo',
+          notes: ''
+        };
+        state.tasks.push(newTask);
+        collapsedPhases.delete(phaseId);
+        saveState();
+        e.target.reset();
+        closeModal();
+        renderAll();
+      });
+
+      // Delegated events inside views
+      document.body.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.dataset.action;
+        const id = el.dataset.id;
+
+        if (action === 'toggle-phase') {
+          const ph = el.dataset.phase;
+          if (collapsedPhases.has(ph)) collapsedPhases.delete(ph);
+          else collapsedPhases.add(ph);
+          renderTodoList();
+        } else if (action === 'toggle-expand') {
+          if (expandedTaskIds.has(id)) expandedTaskIds.delete(id);
+          else expandedTaskIds.add(id);
+          renderTodoList();
+        } else if (action === 'move-status') {
+          const task = state.tasks.find(t => t.id === id);
+          if (task) {
+            task.status = el.dataset.status;
+            saveState();
+            renderAll();
+          }
+        } else if (action === 'jump-phase') {
+          const ph = el.dataset.phase;
+          activeScope = 'ALL';
+          document.querySelectorAll('.scope-pill').forEach(b => b.dataset.active = String(b.dataset.scope === 'ALL'));
+          collapsedPhases.delete(ph);
+          switchTab('todo');
+          setTimeout(() => {
+            const sec = document.querySelector(`[data-phase-section="${ph}"]`);
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 50);
+        } else if (action === 'delete-task') {
+          if (!confirm(id + ' görevini silmek istediğine emin misin?')) return;
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          expandedTaskIds.delete(id);
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.body.addEventListener('change', (e) => {
+        const el = e.target;
+        const action = el.dataset && el.dataset.action;
+        if (!action) return;
+        const id = el.dataset.id;
+
+        if (action === 'toggle-check') {
+          const task = state.tasks.find(t => t.id === id);
+          if (task) {
+            task.status = el.checked ? 'done' : 'todo';
+            saveState();
+            renderAll();
+          }
+        } else if (action === 'change-status') {
+          const task = state.tasks.find(t => t.id === id);
+          if (task) {
+            task.status = el.value;
+            saveState();
+            renderAll();
+          }
+        } else if (action === 'toggle-burnout') {
+          state.burnout[id] = el.checked;
+          saveState();
+        }
+      });
+
+      document.body.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.action === 'edit-notes') {
+          const task = state.tasks.find(t => t.id === el.dataset.id);
+          if (task) {
+            task.notes = el.value;
+            saveState();
+          }
+        }
+      });
+
+      // Boot
+      populateCategorySelects();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
