@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8c71796ecc0da46b3a1d1932f41721, type: 3}
+  m_Name: Item_Tool_Wrench
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinitionSO
+  itemId: tool_wrench
+  displayName: "\u0130ngiliz Anahtar\u0131"
+  description: "A\u011F\u0131r valf ve pompa bak\u0131m\u0131 i\xE7in \xE7elik anahtar (test aleti)."
+  iconCode: AN
+  badgeColor: {r: 0.54901963, g: 0.627451, b: 0.69803923, a: 1}
+  category: 0
+  handedness: 0
+  weightKg: 1.2
+  canStoreInBackpack: 0
+  maxStackSize: 1
+  worldPrefab: {fileID: 3307534612341596409, guid: f520cfcb2204ce24c9d36ff90b56b042, type: 3}

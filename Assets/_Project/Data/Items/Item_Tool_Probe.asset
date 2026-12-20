@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8c71796ecc0da46b3a1d1932f41721, type: 3}
+  m_Name: Item_Tool_Probe
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinitionSO
+  itemId: tool_probe
+  displayName: Akustik Prob
+  description: "Mineral rezonans\u0131n\u0131 \xF6l\xE7en el probu (test aleti)."
+  iconCode: PR
+  badgeColor: {r: 0.34509805, g: 0.72156864, b: 0.6901961, a: 1}
+  category: 0
+  handedness: 0
+  weightKg: 0.9
+  canStoreInBackpack: 0
+  maxStackSize: 1
+  worldPrefab: {fileID: 5650167983604016587, guid: d9ea1858158340848a05a7b2420b1a8d, type: 3}

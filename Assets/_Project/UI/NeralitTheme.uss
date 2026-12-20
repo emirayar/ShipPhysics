@@ -1,0 +1,24 @@
+:root {
+    --bg-deep: rgba(14, 21, 28, 0.92);
+    --bg-panel: rgba(22, 33, 44, 0.95);
+    --bg-panel-alt: rgba(17, 26, 35, 0.96);
+    --bg-slot: rgba(30, 44, 58, 0.90);
+    --bg-slot-hover: rgba(44, 62, 80, 0.96);
+    --bg-slot-selected: rgba(54, 72, 88, 0.98);
+    --border-subtle: #35495C;
+    --border-strong: #536D85;
+    --accent-amber: #F0A84B;
+    --accent-amber-soft: rgba(240, 168, 75, 0.18);
+    --accent-neralit: #F4A7C3;
+    --accent-rust: #C85A38;
+    --accent-teal: #58B8B0;
+    --text-primary: #ECF2F6;
+    --text-secondary: #A5BACB;
+    --text-muted: #70889E;
+    --radius-sm: 3px;
+    --radius-md: 5px;
+}
+
+.hidden {
+    display: none;
+}

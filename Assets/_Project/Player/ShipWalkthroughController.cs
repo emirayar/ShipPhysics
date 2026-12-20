@@ -19,6 +19,7 @@ public sealed class ShipWalkthroughController : MonoBehaviour
     Vector3 platformAnchor, inheritedVelocity, localSpawn;
     Quaternion lastPlatformRotation, localSpawnRotation;
     public bool IsOnShip => supported;
+    public bool UiOpen { get; private set; }
     public float LocomotionSpeed { get; private set; }
     public bool IsSprinting { get; private set; }
     CharacterController controller;
@@ -47,8 +48,9 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         if(ladder && ladder.IsClimbing) ladder.Carry();
         else if(helm && helm.IsHelming) helm.PlacePlayer(); else CarryWithShip();
         if(!Controls || !Controls.RuntimeActions)return;
-        if (Controls.ReleaseCursor.WasPressedThisFrame()) { if(Controls.GamepadPause && Cursor.lockState!=CursorLockMode.Locked)LockCursor();else UnlockCursor(); }
-        if (Controls.Resume.WasPressedThisFrame()) LockCursor();
+        if (!UiOpen && Controls.ReleaseCursor.WasPressedThisFrame()) { if(Controls.GamepadPause && Cursor.lockState!=CursorLockMode.Locked)LockCursor();else UnlockCursor(); }
+        if (!UiOpen && Controls.Resume.WasPressedThisFrame()) LockCursor();
+        if (UiOpen) return;
         if (Controls.ResetPlayer.WasPressedThisFrame() || transform.position.y < (ocean ? ocean.SeaLevel-ocean.waterDepth-10f : -5f)) ResetPosition();
         if (Controls.DiveTest.WasPressedThisFrame() && ocean)
         {
@@ -188,35 +190,31 @@ public sealed class ShipWalkthroughController : MonoBehaviour
         verticalSpeed=-2;
         RefreshSupport();
     }
+    public void SetUiOpen(bool open)
+    {
+        UiOpen = open;
+        if (open) UnlockCursor();
+        else LockCursor();
+    }
     static void LockCursor() { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
     static void UnlockCursor() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
-    void OnDisable() { UnlockCursor(); }
+    void OnDisable() { UiOpen = false; UnlockCursor(); }
     void OnApplicationFocus(bool focused) { if (!focused) UnlockCursor(); }
 
     void OnGUI()
     {
-        if(Controls && Controls.UsingGamepad)
-        {
-            GUI.Box(new Rect(16,16,720,100),helm && helm.IsHelming?"ODYSSEYUS / DÜMEN — KONTROLCÜ":"ODYSSEYUS / KONTROLCÜ");
-            GUI.Label(new Rect(28,42,695,22),helm && helm.IsHelming?"Sol çubuk: Gaz / Dümen · A/×: Merkezle · Y/△: Kamera · LB/RB: Zoom":"Sol çubuk: Hareket · Sağ çubuk: Bakış · L3: Koş · A/×: Zıpla / Yüksel · B/○: Dal");
-            GUI.Label(new Rect(28,64,695,22),"X/□: Etkileşim / Dümenden ayrıl · Start/Options: İmleci aç / Oyuna dön");
-            if(ladder && ladder.IsClimbing)GUI.Label(new Rect(28,86,695,22),"Merdiven: Sol çubuk + bakış · A/×: Bırak");
-            return;
-        }
-        if(ladder && ladder.IsClimbing) GUI.Box(new Rect(Screen.width/2f-240,Screen.height-65,480,38),ladder.IsExiting?"GÜVERTE GEÇİŞİ · WASD: Hareket · Space: Bırak":"MERDİVEN · Bakış + W/S · A/D: Yan hareket · Kat çıkışına bakıp W · Space: Bırak");
-        if(helm && helm.IsHelming)
+        if (UiOpen) return;
+        if (helm && helm.IsHelming)
         {
             GUI.Box(new Rect(Screen.width/2f-150,20,300,35),helm.ThirdPerson?"DÜMEN KONTROLÜ  /  DIŞ KAMERA":"DÜMEN KONTROLÜ  /  KÖPRÜÜSTÜ");
             GUI.Box(new Rect(16,16,640,100), "ODYSSEYUS / HELM");
             GUI.Label(new Rect(28,42,610,22), "W/S: Ahead / Astern   A/D: Rudder   Space: Center   Tab: Camera   E: Interact / Leave");
             GUI.Label(new Rect(28,64,610,22), $"Speed: {helm.drive.Speed*1.94384f:F1} kn   Engine: {helm.drive.Throttle*100:F0}%   Rudder: {helm.drive.Rudder*35:F0} deg   Hold: {(helm.drive.ThrottleHeld ? "ON" : "OFF")}   Brake: {(helm.drive.EmergencyBrake ? "ON" : "OFF")}");
             GUI.Label(new Rect(28,86,610,22), helm.ThirdPerson ? "Mouse: Orbit ship   Wheel: Zoom   Esc: Release cursor   Click: Resume" : "Esc: Release cursor   Click: Resume   R: Return to deck");
-            return;
         }
-        if(helm) GUI.Box(new Rect(16,124,620,28), $"Gaz: {helm.drive.Throttle*100:F0}% | Sabitleme: {(helm.drive.ThrottleHeld ? "AÇIK" : "KAPALI")} | Fren: {(helm.drive.EmergencyBrake ? "AÇIK" : "KAPALI")} | Dümen: {helm.drive.Rudder*35:F0}°");
-        GUI.Box(new Rect(16, 16, 620, 100), "ODYSSEYUS / SHIP WALKTHROUGH");
-        GUI.Label(new Rect(28, 42, 560, 22), "WASD: Move   Mouse: Look   Shift: Run   Space: Jump   R: Reset");
-        GUI.Label(new Rect(28, 64, 560, 22), "Look at an object nearby + E: Interact   Esc: Release cursor   Click: Resume");
-        GUI.Label(new Rect(28, 86, 600, 22), "Water: Space up / Ctrl down   F6: Dive test   R: Return to ship");
+        else if (ladder && ladder.IsClimbing)
+        {
+            GUI.Box(new Rect(Screen.width/2f-240,Screen.height-180,480,38),ladder.IsExiting?"GÜVERTE GEÇİŞİ · WASD: Hareket · Space: Bırak":"MERDİVEN · Bakış + W/S · A/D: Yan hareket · Kat çıkışına bakıp W · Space: Bırak");
+        }
     }
 }

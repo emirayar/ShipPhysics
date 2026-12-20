@@ -1,0 +1,110 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="BackpackUI.uss" />
+    <ui:VisualElement name="backpack-backdrop" class="backpack-backdrop hidden">
+
+        <ui:VisualElement name="backpack-window" class="backpack-window">
+            <ui:VisualElement class="window-accent-bar" picking-mode="Ignore" />
+
+            <!-- Header -->
+            <ui:VisualElement class="window-header">
+                <ui:VisualElement class="header-left">
+                    <ui:Label text="SAHA ÇANTASI" class="window-title" />
+                    <ui:Label text="Taşınabilir Ekipman ve Numune Deposu" class="window-subtitle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="header-stats">
+                    <ui:VisualElement class="stat-pill">
+                        <ui:Label text="AĞIRLIK" class="stat-caption" />
+                        <ui:Label name="stat-weight" text="0.0 / 25.0 kg" class="stat-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-pill">
+                        <ui:Label text="YUVALAR" class="stat-caption" />
+                        <ui:Label name="stat-slots" text="0 / 16" class="stat-value" />
+                    </ui:VisualElement>
+                    <ui:Button name="btn-close" text="KAPAT [TAB]" class="btn-close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Body -->
+            <ui:VisualElement class="window-body">
+                <!-- Left Column: 4x4 Slot Grid -->
+                <ui:VisualElement class="grid-column">
+                    <ui:Label text="ÇANTA YUVALARI · SÜRÜKLE-BIRAK İLE TAŞI VEYA BİRLEŞTİR" class="section-caption" />
+                    <ui:VisualElement name="slot-grid" class="slot-grid" />
+                </ui:VisualElement>
+
+                <!-- Right Column: Selected Item Inspector -->
+                <ui:VisualElement name="inspector-panel" class="inspector-panel">
+                    <ui:Label text="SEÇİLİ EŞYA" class="section-caption" />
+
+                    <ui:VisualElement name="inspector-empty" class="inspector-empty">
+                        <ui:Label text="Bir yuva seçin" class="empty-title" />
+                        <ui:Label text="İçeriğini incelemek, bölmek, birleştirmek, ele almak veya yere bırakmak için sol taraftan bir eşyaya tıklayın." class="empty-desc" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="inspector-content" class="inspector-content hidden">
+                        <ui:VisualElement class="inspector-head">
+                            <ui:VisualElement name="insp-badge" class="insp-badge">
+                                <ui:Label name="insp-badge-text" text="NR" class="insp-badge-text" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="insp-title-col">
+                                <ui:Label name="insp-name" text="Ham Neralit" class="insp-name" />
+                                <ui:Label name="insp-tag" text="Tek Elle Taşınır" class="insp-tag" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:Label name="insp-desc" text="Açıklama" class="insp-desc" />
+
+                        <ui:VisualElement class="insp-metrics">
+                            <ui:VisualElement class="metric-box">
+                                <ui:Label text="ADET" class="stat-caption" />
+                                <ui:Label name="insp-qty" text="1 / 8" class="metric-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="metric-box">
+                                <ui:Label text="BİRİM" class="stat-caption" />
+                                <ui:Label name="insp-unit-wt" text="0.45 kg" class="metric-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="metric-box metric-box-last">
+                                <ui:Label text="TOPLAM" class="stat-caption" />
+                                <ui:Label name="insp-total-wt" text="0.45 kg" class="metric-val" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="action-group">
+                            <ui:Button name="btn-take" text="ELE AL" class="action-btn action-btn-primary" />
+                            <ui:VisualElement class="drop-row">
+                                <ui:Button name="btn-drop-one" text="1 ADET BIRAK" class="action-btn drop-btn-left" />
+                                <ui:Button name="btn-drop-all" text="TÜMÜNÜ BIRAK" class="action-btn action-btn-danger drop-btn-right" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="split-panel" class="split-panel">
+                            <ui:Label text="YIĞIN BÖLME (SPLIT)" class="stat-caption" />
+                            <ui:VisualElement class="split-row">
+                                <ui:Button name="btn-split-dec" text="−" class="split-step-btn" />
+                                <ui:Label name="split-amount-label" text="1" class="split-amount" />
+                                <ui:Button name="btn-split-inc" text="+" class="split-step-btn" />
+                                <ui:Button name="btn-split" text="AYIR" class="action-btn split-exec-btn" />
+                            </ui:VisualElement>
+                            <ui:Button name="btn-split-half" text="YARIYA AYIR" class="action-btn split-half-btn" />
+                        </ui:VisualElement>
+
+                        <ui:Button name="btn-merge" text="AYNILARI BİRLEŞTİR (MERGE)" class="action-btn merge-btn" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Footer: Belt & Hand Summary -->
+            <ui:VisualElement name="belt-summary" class="belt-summary">
+                <ui:VisualElement class="summary-left">
+                    <ui:Label text="ALET KEMERİ (1–4) &amp; SAĞ EL" class="stat-caption" />
+                    <ui:Label name="summary-belt-text" text="1: Boş  ·  2: Boş  ·  3: Boş  ·  4: Boş  ·  Sağ El: Boş" class="summary-text" />
+                </ui:VisualElement>
+                <ui:Label text="Aletler kemere (1–4) takılır; objeler çantada saklanır." class="summary-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Top-level drag ghost layer -->
+        <ui:VisualElement name="drag-layer" class="drag-layer" picking-mode="Ignore" />
+
+    </ui:VisualElement>
+</ui:UXML>

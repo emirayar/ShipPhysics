@@ -56,8 +56,8 @@ public sealed class ShipHelm : MonoBehaviour
     public bool Enter()
     {
         if(IsHelming || !CanEnter) return false;
-        var belt=player.GetComponent<PlayerToolBelt>();
-        if(belt)belt.PrepareForHelm();
+        var hands=player.GetComponent<PlayerHandController>();
+        if(hands)hands.PrepareForHelm();
         IsHelming=true;
         player.Controls.SetHelming(true);
         lastShipRotation=ship.transform.rotation;

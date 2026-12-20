@@ -1,0 +1,63 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="PlayerHUD.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+
+        <ui:VisualElement name="interact-prompt" class="interact-prompt hidden" picking-mode="Ignore">
+            <ui:VisualElement class="prompt-row" picking-mode="Ignore">
+                <ui:Label name="prompt-key" text="E" class="prompt-key" picking-mode="Ignore" />
+                <ui:Label name="prompt-label" text="Etkileşime geç" class="prompt-label" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="prompt-sub" text="" class="prompt-sub hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-hud" class="bottom-hud" picking-mode="Ignore">
+            <ui:VisualElement name="toast-banner" class="toast-banner hidden" picking-mode="Ignore">
+                <ui:Label name="toast-text" text="" class="toast-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="equipment-row" picking-mode="Ignore">
+                <ui:VisualElement name="left-hand-card" class="hand-card" picking-mode="Ignore">
+                    <ui:Label name="left-hand-caption" text="SOL EL · TAŞINAN" class="card-caption" picking-mode="Ignore" />
+                    <ui:Label name="left-hand-name" text="Boş" class="card-title" picking-mode="Ignore" />
+                    <ui:Label name="left-hand-meta" text="—" class="card-meta" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="belt-strip" class="belt-strip" picking-mode="Ignore">
+                    <ui:VisualElement name="belt-slot-0" class="belt-slot" picking-mode="Ignore">
+                        <ui:VisualElement name="belt-bar-0" class="belt-bar" picking-mode="Ignore" />
+                        <ui:Label text="1" class="belt-key" picking-mode="Ignore" />
+                        <ui:Label name="belt-name-0" text="Boş" class="belt-name" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="belt-slot-1" class="belt-slot" picking-mode="Ignore">
+                        <ui:VisualElement name="belt-bar-1" class="belt-bar" picking-mode="Ignore" />
+                        <ui:Label text="2" class="belt-key" picking-mode="Ignore" />
+                        <ui:Label name="belt-name-1" text="Boş" class="belt-name" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="belt-slot-2" class="belt-slot" picking-mode="Ignore">
+                        <ui:VisualElement name="belt-bar-2" class="belt-bar" picking-mode="Ignore" />
+                        <ui:Label text="3" class="belt-key" picking-mode="Ignore" />
+                        <ui:Label name="belt-name-2" text="Boş" class="belt-name" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="belt-slot-3" class="belt-slot belt-slot-last" picking-mode="Ignore">
+                        <ui:VisualElement name="belt-bar-3" class="belt-bar" picking-mode="Ignore" />
+                        <ui:Label text="4" class="belt-key" picking-mode="Ignore" />
+                        <ui:Label name="belt-name-3" text="Boş" class="belt-name" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="right-hand-card" class="hand-card hand-card-right" picking-mode="Ignore">
+                    <ui:Label text="SAĞ EL · KUŞANILAN" class="card-caption" picking-mode="Ignore" />
+                    <ui:Label name="right-hand-name" text="Boş" class="card-title" picking-mode="Ignore" />
+                    <ui:Label name="right-hand-meta" text="—" class="card-meta" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="controls-strip" picking-mode="Ignore">
+                <ui:Label text="E: Al / Etkileş   ·   1–4: Kemer   ·   M1: Kullan   ·   Q: Çantaya Koy   ·   G: Bırak   ·   Tab: Çanta   ·   F: Kafa Feneri" class="controls-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

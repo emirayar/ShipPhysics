@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8c71796ecc0da46b3a1d1932f41721, type: 3}
+  m_Name: Item_Tool_GeologyHammer
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinitionSO
+  itemId: tool_geology_hammer
+  displayName: "Kaya \xC7ekici + Keski"
+  description: "S\u0131\u011F Neralit damarlar\u0131n\u0131 k\u0131rmak i\xE7in jeoloji tak\u0131m\u0131. M1 ile salla."
+  iconCode: "K\xC7"
+  badgeColor: {r: 0.78431374, g: 0.3529412, b: 0.21960784, a: 1}
+  category: 0
+  handedness: 1
+  weightKg: 1.4
+  canStoreInBackpack: 0
+  maxStackSize: 1
+  isPairedTool: 1
+  secondaryHandLabel: Keski
+  worldPrefab: {fileID: 2634433922417516596, guid: 475b64218b009dd449002fb9c5c87713, type: 3}

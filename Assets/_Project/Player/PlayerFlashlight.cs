@@ -13,7 +13,7 @@ public sealed class PlayerFlashlight : MonoBehaviour
     void Update()
     {
         bool controllingPlayer = player && player.isActiveAndEnabled;
-        if (controllingPlayer && Cursor.lockState == CursorLockMode.Locked
+        if (controllingPlayer && !player.UiOpen && Cursor.lockState == CursorLockMode.Locked
             && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
             switchedOn = !switchedOn;
         beam.enabled = controllingPlayer && switchedOn
@@ -21,11 +21,4 @@ public sealed class PlayerFlashlight : MonoBehaviour
     }
 
     void OnDisable() { if (beam) beam.enabled = false; }
-
-    void OnGUI()
-    {
-        if (player && player.isActiveAndEnabled)
-            GUI.Label(new Rect(18, Screen.height - 60, 300, 24),
-                "F: Fener " + (switchedOn ? "AÇIK" : "KAPALI"));
-    }
 }

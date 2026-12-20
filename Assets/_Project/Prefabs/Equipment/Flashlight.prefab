@@ -88,17 +88,32 @@ MonoBehaviour:
   onInteract:
     m_PersistentCalls:
       m_Calls: []
-  kind: 0
-  beltAttachable: 1
+  definition: {fileID: 11400000, guid: 7e34b9311c4c82b44b9524f086b82892, type: 2}
+  handedness: 0
+  quantity: 1
   state: 0
-  primary: {fileID: 4063798368864386873}
-  secondary: {fileID: 0}
-  dockPosition: {x: -1.5696941e-10, y: -0.029000016, z: -0.041999884}
-  secondaryDockPosition: {x: 0, y: 0, z: 0}
-  dockRotation: {x: 0, y: 0, z: 0, w: 1}
-  secondaryDockRotation: {x: 0, y: 0, z: 0, w: 1}
   body: {fileID: 2312170894033675885}
   pickupCollider: {fileID: 6979099974227730761}
+  worldScale: {x: 1, y: 1, z: 1}
+  presentationTime: 0.18
+  carryLocalOffset: {x: 0, y: 0, z: 0}
+  carryLocalEuler: {x: 0, y: 0, z: 0}
+  kind: 0
+  beltAttachable: 1
+  primary: {fileID: 4063798368864386873}
+  secondary: {fileID: 0}
+  dockPosition: {x: 0, y: 0.02, z: 0}
+  dockRotation: {x: -0.70710677, y: 0, z: 0, w: 0.70710677}
+  secondaryDockPosition: {x: 0, y: 0, z: 0}
+  secondaryDockRotation: {x: 0, y: 0, z: 0, w: 1}
+  beltDockLocalOffset: {x: 0, y: 0, z: 0}
+  beltDockLocalEuler: {x: 0, y: 0, z: 0}
+  primaryEquipRotation: {x: 0, y: 0, z: 0, w: 1}
+  equipLocalOffset: {x: 0, y: -0.02, z: 0.04}
+  equipLocalEuler: {x: 4, y: -4, z: 0}
+  secondaryEquipOffset: {x: 0.08, y: -0.04, z: 0.05}
+  secondaryEquipEuler: {x: 58, y: 24, z: -16}
+  secondaryEquipRotation: {x: -0.70710677, y: 0, z: 0, w: 0.70710677}
   switchedOn: 1
   beam: {fileID: 8168533107773869191}
 --- !u!54 &2312170894033675885

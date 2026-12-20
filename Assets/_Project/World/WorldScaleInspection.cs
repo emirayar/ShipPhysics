@@ -144,7 +144,12 @@ public sealed class WorldScaleInspection : MonoBehaviour
 
     void OnGUI()
     {
-        if (!IsInspecting) { GUI.Label(new Rect(18, Screen.height - 35, 600, 25), "F8: Dunya / magara olcek incelemesi"); return; }
+        if (!IsInspecting)
+        {
+            if (player && player.UiOpen) return;
+            GUI.Label(new Rect(18, Screen.height - 35, 600, 25), "F8: Dunya / magara olcek incelemesi");
+            return;
+        }
         GUI.Box(new Rect(12, 12, 760, 126), "ODYSSEYUS / WORLD V02 - 1 Unity unit = 1 metre");
         var p = InspectionCamera.transform.position;
         GUI.Label(new Rect(26, 38, 730, 25), $"{landmarks[CurrentLandmark].name}    Derinlik: {Mathf.Max(0, (ocean ? ocean.SeaLevel : 0)-p.y):F0} m    Hiz: {speed:F0} m/s");
