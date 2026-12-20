@@ -1,0 +1,18 @@
+{
+  "Cell ID": "CELL_05_04",
+  "Seed": 849231,
+  "Biome": "Sparse Coral Areas",
+  "Depth Range": [
+    152.89559,
+    4593.32284
+  ],
+  "Neralit Density": 0.019538353949393853,
+  "Geological Activity": 0.4570366540567027,
+  "Fault Density": 0.5182368725486642,
+  "Cave Density": 5,
+  "Life Density": 0.11918656217645052,
+  "Vertices": 47195,
+  "Triangles": 92604,
+  "Step": 25,
+  "sha256": "6d7ba6300a6016829cc762ea7a0d7bd976cec4611d93f2ca208d2c83329b4d82"
+}

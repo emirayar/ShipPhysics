@@ -1,0 +1,138 @@
+[
+  {
+    "path": "Assets\\Scenes\\ShipWalkthrough.unity",
+    "sha256": "54F50CF6ED6F02FE5D2BDFA6C88509770D472D702782F3A3DD3253D3A3EDE09A"
+  },
+  {
+    "path": "Assets\\Scenes\\ShipWalkthrough.unity.meta",
+    "sha256": "900044279885004A8FC4FA5D6C478E102F30DB5DAD7EB9980418121D957F60DB"
+  },
+  {
+    "path": "Assets\\Ship\\SonarNotes.md",
+    "sha256": "F10F16AC1A4CDA9246C917D85ECA93E5DAC503FF92A2A26B0BF12473CE02A0A6"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials.meta",
+    "sha256": "4589D6499C1FEDF7B0F3A109C4938F34BD56442BCB58AC980E4F0F07256B7FBC"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Odysseyus_Sonar_Device_v02.fbx",
+    "sha256": "A5781D744EE5355B9938D5E77FC22D0BC5DF34A8E367FF54C47B61CE338BCCCD"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Odysseyus_Sonar_Device_v02.fbx.meta",
+    "sha256": "78055532C7FD77CF33E4790F190686DD3D437C1FA7E1F18DE68B8284CD1F37D0"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Amber_Indicator.mat",
+    "sha256": "84DFFFD0B0094649B710DCE30BADF48684382DFA218A5E88DAEE057C0540331E"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Amber_Indicator.mat.meta",
+    "sha256": "10712F7CFD707DF1188EBC46E55E8AEF93D1F7314BB5AC7A272AE7049A14CE0B"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Bezel_Charcoal.mat",
+    "sha256": "0A0942A8058FC7878C50C44163F0951D3632B1D8C623CE679FAB683ABC921EC8"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Bezel_Charcoal.mat.meta",
+    "sha256": "7AB3A25E4149B9E8C741A19A9A42912E7609CD94CF022F97684226A978591FA6"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Brushed_Fasteners.mat",
+    "sha256": "EFAE0E05BC478C87CAA8DFD75BA2D40AF8E8D07B459121531A1D15B0E4245012"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Brushed_Fasteners.mat.meta",
+    "sha256": "A81B16A28171327184FB5FAE705BD739DBD59F056C55C9A2F24CB19954EC5C5D"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Ivory_Legends.mat",
+    "sha256": "CD7BE8F3ABB85F40C8DE84517F13E51699021ADFDD6C565548B2FC5B17DD0FD8"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Ivory_Legends.mat.meta",
+    "sha256": "4184026CB93186BF3B86EB3A1A77343B9D15D49D4CC4FB3C44288A0474F48872"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Paint_Warm_Grey.mat",
+    "sha256": "5BA45A04C6FD23EAD787E13CDB08F02145B43312A9C93B21059B6DC50BBA35D4"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Paint_Warm_Grey.mat.meta",
+    "sha256": "E98AE6D5700254D099AEF2BE9D46C5E56C581E1D7334FE59E4D1A75287FC6A2E"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Rubber_Knobs.mat",
+    "sha256": "E1BCE622EF77416B46E5DFC2972D2F1A3C2F4B101712B64184D91BF902C6C941"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\Rubber_Knobs.mat.meta",
+    "sha256": "CD811F3824DA8195E1604E5EE650480B29E982B248AD797790F85DA5C775D702"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\SCREEN_Unity_Replace.mat",
+    "sha256": "8B1F3D6ECD3CE6F9ED94718C13C0A581B695707A848A17AB71BE1230D5197759"
+  },
+  {
+    "path": "Assets\\Ship\\Models\\Sonar\\Materials\\SCREEN_Unity_Replace.mat.meta",
+    "sha256": "0BB79770FCAA6DB8B21FC1CFD19577125290D0AC5A20D4F15EFCAAD30D354EF9"
+  },
+  {
+    "path": "Assets\\Ship\\Prefabs\\Sonar_Device.prefab",
+    "sha256": "8F1E9980735C21715F858E352DC93CBB9C281F20D895519BD592F53E03DE4284"
+  },
+  {
+    "path": "Assets\\Ship\\Prefabs\\Sonar_Device.prefab.meta",
+    "sha256": "8F55E3522DC2DA8E276D608E6FCDEB0E29876FD1AEF43BD17FB82FE8018B2330"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarControlInteractable.cs",
+    "sha256": "CF5D7BF8FB47E08C8B55B4BFBBE3004384FB32CDBDE2BCAFB342F77FBBE3E514"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarControlInteractable.cs.meta",
+    "sha256": "0E7FBF188072C78C97DC13DCE9F0604076C123D0F990B765DEA38A62F88F3710"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarDisplay.shader",
+    "sha256": "767AF86472EFD02F0400A3612B916D93F0776E5360715F4B1B39C5ED816ACD84"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarDisplay.shader.meta",
+    "sha256": "0A1B67F4254204A358531AEC51CC26DD9709FA47528F6F48C6A675330816B5A3"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarScreen.cs",
+    "sha256": "EDF1FD2BB473D03CCDAC36DC61AA9AE6635E7785269975CBBFAA3AEC18026C2C"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarScreen.cs.meta",
+    "sha256": "C14A3F0FA04C278BF3FB1A2BA313C6FD073CC6C42E2017D9901D139940D26C0F"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarSensor.cs",
+    "sha256": "5FDA0F115DAE361908CAA66A71CDD5313E7AFC239D86E3A90222C5D95EDA654A"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarSensor.cs.meta",
+    "sha256": "9891BBB1D424892828C0B00E3443312DDB876EE25C4F03CAD631E89A7D690C50"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarTarget.cs",
+    "sha256": "615AF52357ECDA101449BCAA7FAF827DA7A229B191E445A5F18DA502FB921377"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarTarget.cs.meta",
+    "sha256": "E2DEEB1B72B9427981E521FCE8F96C9E307337BF165C1D2AC8E676722E199923"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarTargetSource.cs",
+    "sha256": "B3BBF6953F6081787CFBFA701E0088BE4E50CBAC952C965DEFD5C6D14B0C4310"
+  },
+  {
+    "path": "Assets\\Ship\\Scripts\\SonarTargetSource.cs.meta",
+    "sha256": "E4500B5A7EB9D98A52E3DF900CEEAE335524676693FFFA608CAC26FF3DE2D553"
+  }
+]

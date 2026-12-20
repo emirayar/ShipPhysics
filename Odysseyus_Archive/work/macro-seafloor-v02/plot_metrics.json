@@ -1,0 +1,32 @@
+{
+  "source_npz": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v02\\survey.npz",
+  "before_npz": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v01\\survey.npz",
+  "surface_depth_min_m": 55.0,
+  "surface_depth_max_m": 345.0,
+  "surface_relief_m": 290.0,
+  "dx_m": 12.5,
+  "dy_m": 12.5,
+  "candidate_fraction_ge_065": 0.011771426430925982,
+  "candidate_fraction_ge_085": 0.009753333832783938,
+  "candidate_max": 1.0,
+  "section_y_m": 2462.5,
+  "section_selection": "widest row p05-p95 relief",
+  "open_surface_footprints": [
+    {
+      "x_m": -1461.2903225806451,
+      "y_m": 2049.092741935484,
+      "grid_samples": 248
+    },
+    {
+      "x_m": 2794.6917808219177,
+      "y_m": -1389.7602739726028,
+      "grid_samples": 365
+    },
+    {
+      "x_m": 30.765845070422536,
+      "y_m": -1741.5492957746478,
+      "grid_samples": 284
+    }
+  ],
+  "note": "Surface grid only. Open shafts are NaN; no collar/floor depth is inferred from these missing samples."
+}

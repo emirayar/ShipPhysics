@@ -1,0 +1,60 @@
+{
+  "cells": 100,
+  "seed": 849231,
+  "blender": "5.2.1 LTS",
+  "layers": {
+    "Upper": 346210,
+    "Middle": 631444,
+    "Lower": 592556
+  },
+  "seams": {
+    "tested_neighbor_pairs": 180,
+    "mismatches": []
+  },
+  "errors": [],
+  "bounds_m": [
+    [
+      -5000.0,
+      -5000.0,
+      -5822.248046875
+    ],
+    [
+      5000.0,
+      5000.0,
+      -87.21028900146484
+    ]
+  ],
+  "triangles": 1570210,
+  "mean_life_by_layer": {
+    "Upper": 0.004068521622145308,
+    "Middle": 0.02603870777151998,
+    "Lower": 0.10238582102506863
+  },
+  "mean_neralit_by_layer": {
+    "Upper": 0.0006984034974148672,
+    "Middle": 0.004774483276787526,
+    "Lower": 0.055174592247639945
+  },
+  "dominant_biome_vertices": {
+    "Cold Sediment Fields": 11752,
+    "Glacial Rock Fields": 271101,
+    "Sparse Plant Areas": 24273,
+    "Sparse Coral Areas": 204289,
+    "Deep Coral Fields": 52996,
+    "Bioluminescent Forests": 7762,
+    "Mineral Gardens": 6823,
+    "Hydrothermal Zones": 2905,
+    "Abyssal Plains": 82930,
+    "Deep Canyons": 130360,
+    "Deep Trench": 28172
+  },
+  "deterministic_repeat": true,
+  "independent_cell_vertex_count_matches": true,
+  "seed_change_mean_floor_delta_m": 307.52777493581806,
+  "fault_cave_graph": {
+    "fault_paths": 10,
+    "cave_segments": 107,
+    "hydro_centers": 9
+  },
+  "visible_instances": 3372
+}

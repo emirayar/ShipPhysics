@@ -1,0 +1,14 @@
+{
+  "seed": 849231,
+  "world_size": 10000.0,
+  "max_depth": 6200.0,
+  "fault_density": 1.0,
+  "cave_density": 1.0,
+  "geological_activity": 1.0,
+  "hydrothermal_activity": 1.0,
+  "biome_density": 1.0,
+  "coral_density": 1.0,
+  "plant_density": 1.0,
+  "rock_density": 1.0,
+  "neralit_density": 1.0
+}

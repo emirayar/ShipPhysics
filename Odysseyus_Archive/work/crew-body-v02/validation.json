@@ -1,0 +1,232 @@
+{
+  "version": "v02",
+  "hands": {
+    "Glove | continuous anatomical mesh.L": {
+      "connected_components": 1,
+      "nonmanifold_edges": 0,
+      "boundary_edges": 0,
+      "base_vertices": 574,
+      "base_faces": 554
+    },
+    "Glove | continuous anatomical mesh.R": {
+      "connected_components": 1,
+      "nonmanifold_edges": 0,
+      "boundary_edges": 0,
+      "base_vertices": 574,
+      "base_faces": 554
+    }
+  },
+  "weight_errors": 0,
+  "unweighted_vertices": 0,
+  "maximum_influences": 3,
+  "surface_tests": [
+    {
+      "frame": 1,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011306225787848234,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.001119512366130948,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019634307827800512,
+        "Sewn wrist tape.L": 0.0011870398884639144,
+        "Fitted sleeve cuff.R": 0.0019579841755330563,
+        "Sewn wrist tape.R": 0.0011655271518975496
+      }
+    },
+    {
+      "frame": 25,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011306225787848234,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.001119535299949348,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019634307827800512,
+        "Sewn wrist tape.L": 0.0011870398884639144,
+        "Fitted sleeve cuff.R": 0.0019580316729843616,
+        "Sewn wrist tape.R": 0.0011655804701149464
+      }
+    },
+    {
+      "frame": 50,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011306225787848234,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.0011195556726306677,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019634307827800512,
+        "Sewn wrist tape.L": 0.0011870398884639144,
+        "Fitted sleeve cuff.R": 0.0019579771906137466,
+        "Sewn wrist tape.R": 0.001165573252364993
+      }
+    },
+    {
+      "frame": 70,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011249497765675187,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.001119512366130948,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.001963384449481964,
+        "Sewn wrist tape.L": 0.001187170040793717,
+        "Fitted sleeve cuff.R": 0.0019579841755330563,
+        "Sewn wrist tape.R": 0.0011655271518975496
+      }
+    },
+    {
+      "frame": 95,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011247331276535988,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.001119535299949348,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019635159987956285,
+        "Sewn wrist tape.L": 0.0011870325542986393,
+        "Fitted sleeve cuff.R": 0.0019580316729843616,
+        "Sewn wrist tape.R": 0.0011655804701149464
+      }
+    },
+    {
+      "frame": 115,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011247331276535988,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.0011194782564416528,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019635159987956285,
+        "Sewn wrist tape.L": 0.0011870325542986393,
+        "Fitted sleeve cuff.R": 0.001957983011379838,
+        "Sewn wrist tape.R": 0.0011655420530587435
+      }
+    },
+    {
+      "frame": 135,
+      "maximum_gap_m": 0.002699990291148424,
+      "objects": {
+        "Flush chest pocket.L": 0.0013415486318990588,
+        "Pocket welt.L": 0.002149547217413783,
+        "Sewn reflective tape.L": 0.0011247331276535988,
+        "Flush cargo pocket.L": 0.0013686867896467447,
+        "Cargo welt.L": 0.002045626752078533,
+        "Knee fabric reinforcement.L": 0.001057090936228633,
+        "Flush chest pocket.R": 0.0013380455784499645,
+        "Pocket welt.R": 0.002129126572981477,
+        "Sewn reflective tape.R": 0.0011193997925147414,
+        "Flush cargo pocket.R": 0.0013620207319036126,
+        "Cargo welt.R": 0.0020517760422080755,
+        "Knee fabric reinforcement.R": 0.001065861084498465,
+        "Recessed front zipper": 0.0012120555620640516,
+        "Small zipper pull": 0.002699990291148424,
+        "Fitted sleeve cuff.L": 0.0019635159987956285,
+        "Sewn wrist tape.L": 0.0011870325542986393,
+        "Fitted sleeve cuff.R": 0.001958015374839306,
+        "Sewn wrist tape.R": 0.001165495254099369
+      }
+    }
+  ],
+  "pose_tests": [
+    {
+      "frame": 1,
+      "wrist_error_m": 1.8980710510696465e-07,
+      "socket_error_m": 6.664001874625056e-08
+    },
+    {
+      "frame": 25,
+      "wrist_error_m": 4.583070089742056e-06,
+      "socket_error_m": 1.228781230931777e-07
+    },
+    {
+      "frame": 50,
+      "wrist_error_m": 3.168383642701839e-05,
+      "socket_error_m": 6.664001874625056e-08
+    },
+    {
+      "frame": 70,
+      "wrist_error_m": 3.168383642701839e-05,
+      "socket_error_m": 1.2644054553268208e-07
+    },
+    {
+      "frame": 95,
+      "wrist_error_m": 4.820612012289941e-06,
+      "socket_error_m": 1.228781230931777e-07
+    },
+    {
+      "frame": 115,
+      "wrist_error_m": 3.09566701538326e-05,
+      "socket_error_m": 1.228781230931777e-07
+    },
+    {
+      "frame": 135,
+      "wrist_error_m": 1.9125930634767976e-05,
+      "socket_error_m": 1.228781230931777e-07
+    }
+  ],
+  "removed_meshes_remaining": [],
+  "tool_objects_remaining": [],
+  "fbx_bytes": 7047004
+}

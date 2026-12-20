@@ -1,0 +1,122 @@
+[
+  {
+    "name": "USL_CupSponge_01",
+    "seed": 310,
+    "triangles": 2628,
+    "dimensions_m": [
+      0.559,
+      0.741,
+      0.396
+    ]
+  },
+  {
+    "name": "USL_CupSponge_02",
+    "seed": 323,
+    "triangles": 3504,
+    "dimensions_m": [
+      0.887,
+      1.019,
+      0.483
+    ]
+  },
+  {
+    "name": "USL_CupSponge_03",
+    "seed": 336,
+    "triangles": 1752,
+    "dimensions_m": [
+      0.446,
+      0.424,
+      0.488
+    ]
+  },
+  {
+    "name": "USL_BranchColony_01",
+    "seed": 350,
+    "triangles": 4600,
+    "dimensions_m": [
+      0.578,
+      0.492,
+      0.666
+    ]
+  },
+  {
+    "name": "USL_BranchColony_02",
+    "seed": 363,
+    "triangles": 2760,
+    "dimensions_m": [
+      0.595,
+      0.539,
+      0.688
+    ]
+  },
+  {
+    "name": "USL_BranchColony_03",
+    "seed": 376,
+    "triangles": 3680,
+    "dimensions_m": [
+      0.499,
+      0.399,
+      0.647
+    ]
+  },
+  {
+    "name": "USL_CrustColony_01",
+    "seed": 390,
+    "triangles": 1780,
+    "dimensions_m": [
+      1.092,
+      0.879,
+      0.07
+    ]
+  },
+  {
+    "name": "USL_CrustColony_02",
+    "seed": 403,
+    "triangles": 2136,
+    "dimensions_m": [
+      0.957,
+      0.832,
+      0.072
+    ]
+  },
+  {
+    "name": "USL_CrustColony_03",
+    "seed": 416,
+    "triangles": 2492,
+    "dimensions_m": [
+      1.071,
+      0.818,
+      0.074
+    ]
+  },
+  {
+    "name": "USL_ShortAlgae_01",
+    "seed": 430,
+    "triangles": 1800,
+    "dimensions_m": [
+      0.486,
+      0.414,
+      0.421
+    ]
+  },
+  {
+    "name": "USL_ShortAlgae_02",
+    "seed": 443,
+    "triangles": 2000,
+    "dimensions_m": [
+      0.388,
+      0.338,
+      0.53
+    ]
+  },
+  {
+    "name": "USL_ShortAlgae_03",
+    "seed": 456,
+    "triangles": 1400,
+    "dimensions_m": [
+      0.431,
+      0.378,
+      0.559
+    ]
+  }
+]

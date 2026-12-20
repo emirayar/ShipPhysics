@@ -1,0 +1,126 @@
+{
+  "file": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\starter-equipment\\Odysseyus_Starter_Equipment_v01.blend",
+  "slot_count": 4,
+  "tools": {
+    "MESH | Flashlight": {
+      "dimensions_m": [
+        0.06400001794099808,
+        0.06400002539157867,
+        0.1900000274181366
+      ],
+      "vertices": 4032,
+      "triangles": 8032,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "uv_layers": 1
+    },
+    "MESH | Sample container": {
+      "dimensions_m": [
+        0.07400002330541611,
+        0.07400001585483551,
+        0.1394999474287033
+      ],
+      "vertices": 4044,
+      "triangles": 7952,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "uv_layers": 1
+    },
+    "MESH | Geological hammer": {
+      "dimensions_m": [
+        0.17085152864456177,
+        0.040433481335639954,
+        0.3334999680519104
+      ],
+      "vertices": 1208,
+      "triangles": 2372,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "uv_layers": 1
+    },
+    "MESH | Chisel": {
+      "dimensions_m": [
+        0.0860000029206276,
+        0.0860000029206276,
+        0.29399994015693665
+      ],
+      "vertices": 1256,
+      "triangles": 2468,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "uv_layers": 1
+    }
+  },
+  "states": [
+    {
+      "frame": 1,
+      "mode": 0,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 25,
+      "mode": 1,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 75,
+      "mode": 2,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 95,
+      "mode": 3,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 115,
+      "mode": 3,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 135,
+      "mode": 3,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    },
+    {
+      "frame": 145,
+      "mode": 0,
+      "transform_errors": {
+        "TOOL | Chisel": 0.0,
+        "TOOL | Flashlight": 0.0,
+        "TOOL | Geological hammer": 0.0,
+        "TOOL | Sample container": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "input_snapshot": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v03\\inputs\\Existing_Terrain_v02_snapshot.blend",
+  "input_sha256": "6a31ed57880fdc703a702d7b0005e9760923113e719e3f70c4c1bb951199b2fd",
+  "original_master_nodes_retained": true,
+  "original_node_groups_retained": true,
+  "original_node_count": 62,
+  "new_groups": [
+    "12 / Secondary geology zoning and macro protection",
+    "13 / Low ridges hollows and connected side valleys",
+    "14 / Secondary and tertiary geology - preserved macro"
+  ],
+  "same_object": "MACRO_SEAFLOOR",
+  "same_mesh_datablock": "Procedural host - geometry is generated live",
+  "source_unchanged": true
+}

@@ -1,0 +1,81 @@
+{
+  "blender": "5.2.1 LTS",
+  "scenes": {
+    "00 / WORLD 10km / geological structure": {
+      "instances": {
+        "BSH": 1765,
+        "LGL": 1440,
+        "USL": 83,
+        "Placement study rock - not exported": 64,
+        "NER": 6
+      },
+      "within_40m_of_camera": {}
+    },
+    "01 / UPPER cold shelf": {
+      "instances": {
+        "Placement study rock - not exported": 73,
+        "BSH": 211,
+        "USL": 194
+      },
+      "within_40m_of_camera": {
+        "Placement study rock - not exported": 8,
+        "BSH": 26,
+        "USL": 25
+      }
+    },
+    "02 / LOWER living mineral garden": {
+      "instances": {
+        "NER": 748,
+        "Placement study rock - not exported": 222,
+        "BSH": 4703,
+        "LGL": 6477
+      },
+      "within_40m_of_camera": {
+        "NER": 53,
+        "Placement study rock - not exported": 17,
+        "BSH": 257,
+        "LGL": 331
+      }
+    }
+  },
+  "seams": {
+    "checked_pairs": 180,
+    "mismatches": []
+  },
+  "errors": [],
+  "cells": 100,
+  "bounds_m": [
+    [
+      -5000.0,
+      -5000.0,
+      -6040.5
+    ],
+    [
+      5000.0,
+      5000.0,
+      -70.510009765625
+    ]
+  ],
+  "biome_vertex_counts": {
+    "Cold Sediment Fields": 44991,
+    "Glacial Rock Fields": 166800,
+    "Sparse Plant Areas": 88611,
+    "Sparse Coral Areas": 195349,
+    "Deep Coral Fields": 42571,
+    "Bioluminescent Forests": 12599,
+    "Mineral Gardens": 5413,
+    "Hydrothermal Zones": 832,
+    "Abyssal Plains": 53604,
+    "Deep Canyons": 185239,
+    "Deep Trench": 23931
+  },
+  "life_mask_mean": {
+    "Upper": 0.007257657901702363,
+    "Lower": 0.17440518092123386
+  },
+  "repeat_seed_equal": true,
+  "changed_seed_floor_difference_m": 205.7491217806358,
+  "fault_paths": 9,
+  "cave_segments": 75,
+  "hydro_centers": 12
+}

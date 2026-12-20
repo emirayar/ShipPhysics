@@ -1,0 +1,28 @@
+{
+  "controls": {
+    "WORLD_SEED": 849231,
+    "Resolution": 801,
+    "Relief strength": 1.0,
+    "World Size": 10000.0,
+    "Macro Height": 290.0,
+    "Canyon Density": 1.0,
+    "Valley Density": 1.0,
+    "Trench Density": 1.0,
+    "Plateau Density": 1.0,
+    "Terrain Roughness": 0.6499999761581421,
+    "Fault Influence": 1.0,
+    "Transition Density": 1.0,
+    "Transition Depth": 349.0,
+    "Transition Strength": 1.0
+  },
+  "vertices": 641010,
+  "faces": 639259,
+  "world_size_m": 10000.0,
+  "surface_depth_min_m": 55.0,
+  "surface_depth_max_m": 345.0,
+  "all_geometry_depth_min_m": 55.0,
+  "all_geometry_depth_max_m": 349.0,
+  "missing_surface_samples": 897,
+  "high_candidate_surface_fraction": 0.011754969209836019,
+  "sample_spacing_m": 12.5
+}

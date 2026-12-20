@@ -1,0 +1,21 @@
+{
+  "filepath": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v02\\Odysseyus_Macro_Seafloor_v02.blend",
+  "live_geometry_sha256": "2fbf3ce2a3a0c0e80ad061ae1488606f04dea72afedf90d15905553709f7dbf3",
+  "controls": {
+    "WORLD_SEED": 849231,
+    "Resolution": 801,
+    "Relief strength": 1.0,
+    "World Size": 10000.0,
+    "Macro Height": 290.0,
+    "Canyon Density": 1.0,
+    "Valley Density": 1.0,
+    "Trench Density": 1.0,
+    "Plateau Density": 1.0,
+    "Terrain Roughness": 0.6499999761581421,
+    "Fault Influence": 1.0,
+    "Transition Density": 1.0,
+    "Transition Depth": 349.0,
+    "Transition Strength": 1.0
+  },
+  "snapshot": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v03\\inputs\\Existing_Terrain_v02_snapshot.blend"
+}

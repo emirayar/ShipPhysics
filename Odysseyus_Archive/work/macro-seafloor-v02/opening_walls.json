@@ -1,0 +1,72 @@
+{
+  "loaded_blend": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v02\\Odysseyus_Macro_Seafloor_v02.blend",
+  "coordinates_sha256": "2fbf3ce2a3a0c0e80ad061ae1488606f04dea72afedf90d15905553709f7dbf3",
+  "measured_openings": 3,
+  "boundary_loops_closed": true,
+  "openings": [
+    {
+      "centroid_xy_m": [
+        -1451.9676513671875,
+        2035.3009033203125
+      ],
+      "extent_xy_m": [
+        300.0,
+        375.0
+      ],
+      "ring_vertex_count": 108,
+      "rim_z_min_m": -345.0,
+      "rim_z_max_m": -105.61164855957031,
+      "rim_depth_min_m": 105.61164855957031,
+      "rim_depth_max_m": 345.0,
+      "bottom_depth_min_m": 349.0,
+      "bottom_depth_max_m": 349.0,
+      "wall_height_min_m": 4.0,
+      "wall_height_max_m": 243.3883514404297,
+      "wall_height_median_m": 214.69055938720703,
+      "wall_vertex_fraction_at_least_30m": 0.5925925925925926
+    },
+    {
+      "centroid_xy_m": [
+        2794.4443359375,
+        -1381.0185546875
+      ],
+      "extent_xy_m": [
+        175.0,
+        500.0
+      ],
+      "ring_vertex_count": 108,
+      "rim_z_min_m": -345.0,
+      "rim_z_max_m": -185.15484619140625,
+      "rim_depth_min_m": 185.15484619140625,
+      "rim_depth_max_m": 345.0,
+      "bottom_depth_min_m": 349.0,
+      "bottom_depth_max_m": 349.0,
+      "wall_height_min_m": 4.0,
+      "wall_height_max_m": 163.84515380859375,
+      "wall_height_median_m": 52.66606140136719,
+      "wall_vertex_fraction_at_least_30m": 0.5370370370370371
+    },
+    {
+      "centroid_xy_m": [
+        31.66666603088379,
+        -1750.4166259765625
+      ],
+      "extent_xy_m": [
+        175.0,
+        387.5
+      ],
+      "ring_vertex_count": 90,
+      "rim_z_min_m": -326.1805419921875,
+      "rim_z_max_m": -312.8414001464844,
+      "rim_depth_min_m": 312.8414001464844,
+      "rim_depth_max_m": 326.1805419921875,
+      "bottom_depth_min_m": 349.0,
+      "bottom_depth_max_m": 349.0,
+      "wall_height_min_m": 22.8194580078125,
+      "wall_height_max_m": 36.158599853515625,
+      "wall_height_median_m": 31.777313232421875,
+      "wall_vertex_fraction_at_least_30m": 0.5333333333333333
+    }
+  ],
+  "method": "Exact XY pairing of each actual bottom boundary vertex with highest evaluated lip vertex; no geometry changes."
+}

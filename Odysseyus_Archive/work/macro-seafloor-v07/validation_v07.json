@@ -1,0 +1,720 @@
+{
+  "checks": [
+    {
+      "name": "V07_actually_loaded",
+      "passed": true
+    },
+    {
+      "name": "single_macro_mesh",
+      "passed": true
+    },
+    {
+      "name": "no_secondary_controls",
+      "passed": true
+    },
+    {
+      "name": "no_secondary_or_southwest_special_groups",
+      "passed": true
+    },
+    {
+      "name": "no_reserved_flat_region",
+      "passed": true
+    },
+    {
+      "name": "full.finite_mesh",
+      "passed": true,
+      "vertices": 641601
+    },
+    {
+      "name": "full.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -339.9070129394531
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -66.31843566894531
+      ]
+    },
+    {
+      "name": "full.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -66.31843566894531
+    },
+    {
+      "name": "full.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -339.9070129394531
+    },
+    {
+      "name": "same_grid_topology",
+      "passed": true
+    },
+    {
+      "name": "user_controls_preserved",
+      "passed": true
+    },
+    {
+      "name": "full_all_16_regions_have_major_relief",
+      "passed": true,
+      "regions": [
+        {
+          "row": 0,
+          "col": 0,
+          "relief_p95_p05_m": 235.60791015625,
+          "high_fraction": 0.5878814880819782,
+          "low_fraction": 0.12215044182074701
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "relief_p95_p05_m": 214.5075225830078,
+          "high_fraction": 0.7843865250860127,
+          "low_fraction": 0.060543055864953836
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "relief_p95_p05_m": 227.998779296875,
+          "high_fraction": 0.5101111358629737,
+          "low_fraction": 0.15217445112744735
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "relief_p95_p05_m": 225.90206146240234,
+          "high_fraction": 0.4630330932402663,
+          "low_fraction": 0.17846092918492115
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "relief_p95_p05_m": 230.84487915039062,
+          "high_fraction": 0.5184277616890671,
+          "low_fraction": 0.1541298482710824
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "relief_p95_p05_m": 241.06895446777344,
+          "high_fraction": 0.5793420954926858,
+          "low_fraction": 0.12125937476795129
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "relief_p95_p05_m": 230.5338592529297,
+          "high_fraction": 0.6167669117101062,
+          "low_fraction": 0.10383406351327937
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "relief_p95_p05_m": 235.4868392944336,
+          "high_fraction": 0.5459518328754239,
+          "low_fraction": 0.13284324645429568
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "relief_p95_p05_m": 241.86237335205078,
+          "high_fraction": 0.6750822999430707,
+          "low_fraction": 0.08700279696047128
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "relief_p95_p05_m": 243.04039001464844,
+          "high_fraction": 0.5817182743001411,
+          "low_fraction": 0.13286799831687335
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "relief_p95_p05_m": 249.8955078125,
+          "high_fraction": 0.5861736095641197,
+          "low_fraction": 0.12405633523922675
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "relief_p95_p05_m": 237.55179595947266,
+          "high_fraction": 0.6305784510284399,
+          "low_fraction": 0.11160614836266429
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "relief_p95_p05_m": 224.3466796875,
+          "high_fraction": 0.5913219969802728,
+          "low_fraction": 0.11306650825474616
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "relief_p95_p05_m": 243.09944915771484,
+          "high_fraction": 0.503626147867627,
+          "low_fraction": 0.1556397118883196
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "relief_p95_p05_m": 236.57557678222656,
+          "high_fraction": 0.6586718150540828,
+          "low_fraction": 0.10207668127026559
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "relief_p95_p05_m": 240.38877868652344,
+          "high_fraction": 0.6182025197396104,
+          "low_fraction": 0.10908145837974308
+        }
+      ]
+    },
+    {
+      "name": "full_southwest_contains_high_and_low_landforms",
+      "passed": true,
+      "high_fraction": 0.6015390625,
+      "low_fraction": 0.12153125
+    },
+    {
+      "name": "seed_849231_all_16_regions_have_major_relief",
+      "passed": true,
+      "regions": [
+        {
+          "row": 0,
+          "col": 0,
+          "relief_p95_p05_m": 235.8824234008789,
+          "high_fraction": 0.5832372164552095,
+          "low_fraction": 0.12264513648596694
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "relief_p95_p05_m": 219.5682601928711,
+          "high_fraction": 0.7693194925028836,
+          "low_fraction": 0.06343713956170703
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "relief_p95_p05_m": 228.18445587158203,
+          "high_fraction": 0.5136485966935794,
+          "low_fraction": 0.14955786236063054
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "relief_p95_p05_m": 225.93569946289062,
+          "high_fraction": 0.47058823529411764,
+          "low_fraction": 0.1780084582852749
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "relief_p95_p05_m": 230.78522491455078,
+          "high_fraction": 0.5201845444059977,
+          "low_fraction": 0.15417147251057287
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "relief_p95_p05_m": 241.11915588378906,
+          "high_fraction": 0.5751633986928104,
+          "low_fraction": 0.12264513648596694
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "relief_p95_p05_m": 230.42618560791016,
+          "high_fraction": 0.6201460976547482,
+          "low_fraction": 0.10419069588619762
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "relief_p95_p05_m": 235.67555236816406,
+          "high_fraction": 0.5490196078431373,
+          "low_fraction": 0.13071895424836602
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "relief_p95_p05_m": 241.85930633544922,
+          "high_fraction": 0.673202614379085,
+          "low_fraction": 0.08804306036139946
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "relief_p95_p05_m": 243.0188217163086,
+          "high_fraction": 0.5820838139177239,
+          "low_fraction": 0.13456362937331795
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "relief_p95_p05_m": 249.44058227539062,
+          "high_fraction": 0.5870818915801614,
+          "low_fraction": 0.12725874663590928
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "relief_p95_p05_m": 237.56707763671875,
+          "high_fraction": 0.6332179930795848,
+          "low_fraction": 0.10803537101114956
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "relief_p95_p05_m": 224.390625,
+          "high_fraction": 0.5936178392925798,
+          "low_fraction": 0.11534025374855825
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "relief_p95_p05_m": 242.81399536132812,
+          "high_fraction": 0.5048058439061899,
+          "low_fraction": 0.1576316801230296
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "relief_p95_p05_m": 236.55027770996094,
+          "high_fraction": 0.657439446366782,
+          "low_fraction": 0.104959630911188
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "relief_p95_p05_m": 240.3845977783203,
+          "high_fraction": 0.6174548250672818,
+          "low_fraction": 0.10649750096116878
+        }
+      ]
+    },
+    {
+      "name": "seed_849231_southwest_contains_high_and_low_landforms",
+      "passed": true,
+      "high_fraction": 0.599625,
+      "low_fraction": 0.121875
+    },
+    {
+      "name": "seed_849232_all_16_regions_have_major_relief",
+      "passed": true,
+      "regions": [
+        {
+          "row": 0,
+          "col": 0,
+          "relief_p95_p05_m": 216.80078125,
+          "high_fraction": 0.5528642829680892,
+          "low_fraction": 0.13571703191080353
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "relief_p95_p05_m": 216.18155670166016,
+          "high_fraction": 0.510957324106113,
+          "low_fraction": 0.1568627450980392
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "relief_p95_p05_m": 209.41348266601562,
+          "high_fraction": 0.45636293733179545,
+          "low_fraction": 0.1772395232602845
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "relief_p95_p05_m": 243.05043029785156,
+          "high_fraction": 0.544405997693195,
+          "low_fraction": 0.1261053440984237
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "relief_p95_p05_m": 234.2169418334961,
+          "high_fraction": 0.6036139946174548,
+          "low_fraction": 0.12956555171088044
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "relief_p95_p05_m": 241.6575469970703,
+          "high_fraction": 0.5455594002306805,
+          "low_fraction": 0.13264129181084197
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "relief_p95_p05_m": 206.69873809814453,
+          "high_fraction": 0.6797385620915033,
+          "low_fraction": 0.09496347558631296
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "relief_p95_p05_m": 240.04264068603516,
+          "high_fraction": 0.6839677047289504,
+          "low_fraction": 0.09265667051134178
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "relief_p95_p05_m": 223.58180236816406,
+          "high_fraction": 0.5255670895809305,
+          "low_fraction": 0.1576316801230296
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "relief_p95_p05_m": 227.17884063720703,
+          "high_fraction": 0.5121107266435986,
+          "low_fraction": 0.15609381007304882
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "relief_p95_p05_m": 234.2839584350586,
+          "high_fraction": 0.5051903114186851,
+          "low_fraction": 0.1437908496732026
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "relief_p95_p05_m": 244.60738372802734,
+          "high_fraction": 0.5359477124183006,
+          "low_fraction": 0.1395617070357555
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "relief_p95_p05_m": 215.4997787475586,
+          "high_fraction": 0.43252595155709345,
+          "low_fraction": 0.1830065359477124
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "relief_p95_p05_m": 241.5033416748047,
+          "high_fraction": 0.477124183006536,
+          "low_fraction": 0.184159938485198
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "relief_p95_p05_m": 237.30315399169922,
+          "high_fraction": 0.5286428296808919,
+          "low_fraction": 0.1376393694732795
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "relief_p95_p05_m": 240.70516204833984,
+          "high_fraction": 0.6958861976163014,
+          "low_fraction": 0.0853517877739331
+        }
+      ]
+    },
+    {
+      "name": "seed_849232_southwest_contains_high_and_low_landforms",
+      "passed": true,
+      "high_fraction": 0.619125,
+      "low_fraction": 0.11675
+    },
+    {
+      "name": "seed_849232.finite_mesh",
+      "passed": true,
+      "vertices": 40401
+    },
+    {
+      "name": "seed_849232.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -339.76416015625
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -69.63226318359375
+      ]
+    },
+    {
+      "name": "seed_849232.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -69.63226318359375
+    },
+    {
+      "name": "seed_849232.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -339.76416015625
+    },
+    {
+      "name": "seed_849232_changes_southwest_macro_layout",
+      "passed": true,
+      "changed_class_fraction": 0.5305,
+      "height_change_rms_m": 118.0361328125
+    },
+    {
+      "name": "seed_849248_all_16_regions_have_major_relief",
+      "passed": true,
+      "regions": [
+        {
+          "row": 0,
+          "col": 0,
+          "relief_p95_p05_m": 229.08802032470703,
+          "high_fraction": 0.5916955017301038,
+          "low_fraction": 0.12572087658592848
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "relief_p95_p05_m": 238.48753356933594,
+          "high_fraction": 0.52479815455594,
+          "low_fraction": 0.13571703191080353
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "relief_p95_p05_m": 232.75707244873047,
+          "high_fraction": 0.5355632449058054,
+          "low_fraction": 0.15955401768550556
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "relief_p95_p05_m": 236.1114730834961,
+          "high_fraction": 0.7566320645905421,
+          "low_fraction": 0.06113033448673587
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "relief_p95_p05_m": 230.97618103027344,
+          "high_fraction": 0.6251441753171857,
+          "low_fraction": 0.11418685121107267
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "relief_p95_p05_m": 229.75967407226562,
+          "high_fraction": 0.5617070357554786,
+          "low_fraction": 0.12648981161091888
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "relief_p95_p05_m": 242.53142547607422,
+          "high_fraction": 0.6093810073048828,
+          "low_fraction": 0.11803152633602461
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "relief_p95_p05_m": 226.9938735961914,
+          "high_fraction": 0.5878508266051519,
+          "low_fraction": 0.1184159938485198
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "relief_p95_p05_m": 233.61370086669922,
+          "high_fraction": 0.6835832372164552,
+          "low_fraction": 0.09880815071126489
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "relief_p95_p05_m": 236.85597229003906,
+          "high_fraction": 0.558246828143022,
+          "low_fraction": 0.1368704344482891
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "relief_p95_p05_m": 223.7229995727539,
+          "high_fraction": 0.42522106881968474,
+          "low_fraction": 0.18915801614763553
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "relief_p95_p05_m": 216.76626586914062,
+          "high_fraction": 0.5190311418685121,
+          "low_fraction": 0.16724336793540945
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "relief_p95_p05_m": 239.50515747070312,
+          "high_fraction": 0.5832372164552095,
+          "low_fraction": 0.10957324106113034
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "relief_p95_p05_m": 246.65886688232422,
+          "high_fraction": 0.6728181468665898,
+          "low_fraction": 0.09688581314878893
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "relief_p95_p05_m": 243.35999298095703,
+          "high_fraction": 0.6578239138792772,
+          "low_fraction": 0.10188389081122645
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "relief_p95_p05_m": 240.22378540039062,
+          "high_fraction": 0.5840061514802,
+          "low_fraction": 0.12956555171088044
+        }
+      ]
+    },
+    {
+      "name": "seed_849248_southwest_contains_high_and_low_landforms",
+      "passed": true,
+      "high_fraction": 0.596625,
+      "low_fraction": 0.120375
+    },
+    {
+      "name": "seed_849248.finite_mesh",
+      "passed": true,
+      "vertices": 40401
+    },
+    {
+      "name": "seed_849248.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -339.7890319824219
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -70.15640258789062
+      ]
+    },
+    {
+      "name": "seed_849248.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -70.15640258789062
+    },
+    {
+      "name": "seed_849248.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -339.7890319824219
+    },
+    {
+      "name": "seed_849248_changes_southwest_macro_layout",
+      "passed": true,
+      "changed_class_fraction": 0.491,
+      "height_change_rms_m": 115.94464111328125
+    },
+    {
+      "name": "seed_repeat_is_exact",
+      "passed": true
+    },
+    {
+      "name": "Plateau Density_control_works",
+      "passed": true
+    },
+    {
+      "name": "Canyon Density_control_works",
+      "passed": true
+    },
+    {
+      "name": "Valley Density_control_works",
+      "passed": true
+    },
+    {
+      "name": "Trench Density_control_works",
+      "passed": true
+    },
+    {
+      "name": "Terrain Roughness_control_works",
+      "passed": true
+    },
+    {
+      "name": "transition_enabled.finite_mesh",
+      "passed": true,
+      "vertices": 40704
+    },
+    {
+      "name": "transition_enabled.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -349.0
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -66.89541625976562
+      ]
+    },
+    {
+      "name": "transition_enabled.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -66.89541625976562
+    },
+    {
+      "name": "transition_enabled.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -349.0
+    },
+    {
+      "name": "transition_opens_canyon_mouths",
+      "passed": true,
+      "normal_faces": 40000,
+      "enabled_faces": 40091,
+      "max_mouth": 1.0
+    },
+    {
+      "name": "world_size_changes_extent",
+      "passed": true
+    },
+    {
+      "name": "world_size_preserves_relative_macro_relief",
+      "passed": true
+    },
+    {
+      "name": "saved_file_unchanged",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "duration_seconds": 12.04,
+  "vertices": 641601,
+  "faces": 640000,
+  "controls": {
+    "WORLD_SEED": 849231,
+    "Resolution": 801,
+    "Relief strength": 1.0,
+    "World Size": 10000.0,
+    "Macro Height": 290.0,
+    "Canyon Density": 100.0,
+    "Valley Density": 100.0,
+    "Trench Density": 20.0,
+    "Plateau Density": 1.0,
+    "Terrain Roughness": 1.0,
+    "Fault Influence": 0.0,
+    "Transition Density": 1.0,
+    "Transition Depth": 349.0,
+    "Transition Strength": 0.0
+  }
+}

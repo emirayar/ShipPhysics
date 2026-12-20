@@ -1,0 +1,51 @@
+{
+  "source_path": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\macro-seafloor-v08\\Odysseyus_Macro_Seafloor_v08.blend",
+  "snapshot": "C:\\Users\\emira\\Documents\\ChatGPT\\Odysseyus\\work\\middle-cave-network-v01\\inputs\\Upper_active_snapshot.blend",
+  "coords_sha256": "d113d51b74208bec9a9d8831d2e227a9cb7f41c7cf208c02a231ee18d88c7616",
+  "loops_sha256": "b48e002c8f9212da27ea7e322517feeb5d26d61d76b20c7373c2bc56643dca95",
+  "vertices": 641601,
+  "faces": 640000,
+  "controls": {
+    "WORLD_SEED": 849231,
+    "Resolution": 801,
+    "Relief strength": 1.0,
+    "World Size": 10000.0,
+    "Macro Height": 290.0,
+    "Canyon Density": 100.0,
+    "Valley Density": 100.0,
+    "Trench Density": 20.0,
+    "Plateau Density": 1.0,
+    "Terrain Roughness": 1.0,
+    "Fault Influence": 0.0,
+    "Transition Density": 1.0,
+    "Transition Depth": 349.0,
+    "Transition Strength": 0.0,
+    "Regional Spread": 1.0
+  },
+  "world_matrix": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

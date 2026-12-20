@@ -1,0 +1,309 @@
+{
+  "before": [
+    {
+      "network": 0,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 1,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 2,
+      "samples": 17,
+      "open_samples": 8,
+      "closed_surface_hits": [
+        [
+          3743.60205078125,
+          207.8277587890625,
+          -318.8941345214844
+        ],
+        [
+          3742.045166015625,
+          200.0,
+          -282.4464416503906
+        ],
+        [
+          3743.60205078125,
+          192.1722412109375,
+          -159.13058471679688
+        ],
+        [
+          3748.0361328125,
+          185.5361785888672,
+          -103.56050109863281
+        ],
+        [
+          3754.672119140625,
+          181.10211181640625,
+          -102.23039245605469
+        ],
+        [
+          3762.5,
+          179.54507446289062,
+          -102.31497192382812
+        ],
+        [
+          3770.327880859375,
+          181.10211181640625,
+          -103.44879150390625
+        ],
+        [
+          3776.9638671875,
+          185.5361785888672,
+          -106.959228515625
+        ],
+        [
+          3781.39794921875,
+          192.1722412109375,
+          -196.2266845703125
+        ]
+      ]
+    },
+    {
+      "network": 3,
+      "samples": 17,
+      "open_samples": 8,
+      "closed_surface_hits": [
+        [
+          -1595.3154296875,
+          -2198.0595703125,
+          -296.1717529296875
+        ],
+        [
+          -1596.41455078125,
+          -2196.41455078125,
+          -265.80047607421875
+        ],
+        [
+          -1598.0595703125,
+          -2195.3154296875,
+          -245.54031372070312
+        ],
+        [
+          -1600.0,
+          -2194.929443359375,
+          -238.169677734375
+        ],
+        [
+          -1601.9404296875,
+          -2195.3154296875,
+          -234.43283081054688
+        ],
+        [
+          -1603.58544921875,
+          -2196.41455078125,
+          -252.85287475585938
+        ],
+        [
+          -1604.6845703125,
+          -2198.0595703125,
+          -260.3298645019531
+        ],
+        [
+          -1605.070556640625,
+          -2200.0,
+          -266.81463623046875
+        ],
+        [
+          -1604.6845703125,
+          -2201.9404296875,
+          -296.7302551269531
+        ]
+      ]
+    },
+    {
+      "network": 4,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 5,
+      "samples": 17,
+      "open_samples": 10,
+      "closed_surface_hits": [
+        [
+          240.68484497070312,
+          -2975.0,
+          -118.5450439453125
+        ],
+        [
+          237.587890625,
+          -2959.4306640625,
+          -119.63693237304688
+        ],
+        [
+          228.76852416992188,
+          -2946.2314453125,
+          -120.88967895507812
+        ],
+        [
+          215.5694122314453,
+          -2937.412109375,
+          -148.64535522460938
+        ],
+        [
+          215.5694122314453,
+          -3012.587890625,
+          -125.38064575195312
+        ],
+        [
+          228.76852416992188,
+          -3003.7685546875,
+          -115.569091796875
+        ],
+        [
+          237.587890625,
+          -2990.5693359375,
+          -117.11251831054688
+        ]
+      ]
+    }
+  ],
+  "entrance_extensions": [
+    {
+      "original_cap_z": -325.3502197265625,
+      "new_cap_z": -290.3502197265625,
+      "local_highest_terrain_z": -337.0174865722656,
+      "nominal_mouth_width_m": 12.0,
+      "network": 0
+    },
+    {
+      "original_cap_z": -315.3739929199219,
+      "new_cap_z": -45.11848449707031,
+      "local_highest_terrain_z": -80.11848449707031,
+      "nominal_mouth_width_m": 30.356118757462113,
+      "network": 1
+    },
+    {
+      "original_cap_z": -318.8941955566406,
+      "new_cap_z": -62.3223876953125,
+      "local_highest_terrain_z": -97.3223876953125,
+      "nominal_mouth_width_m": 81.81973070119261,
+      "network": 2
+    },
+    {
+      "original_cap_z": -313.69952392578125,
+      "new_cap_z": -58.57244873046875,
+      "local_highest_terrain_z": -93.57244873046875,
+      "nominal_mouth_width_m": 20.282240016119736,
+      "network": 3
+    },
+    {
+      "original_cap_z": -325.8961181640625,
+      "new_cap_z": -61.836395263671875,
+      "local_highest_terrain_z": -96.83639526367188,
+      "nominal_mouth_width_m": 97.05357379926674,
+      "network": 4
+    },
+    {
+      "original_cap_z": -308.6618347167969,
+      "new_cap_z": -59.92591857910156,
+      "local_highest_terrain_z": -94.92591857910156,
+      "nominal_mouth_width_m": 162.7393630560635,
+      "network": 5
+    }
+  ],
+  "after": [
+    {
+      "network": 0,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 1,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 2,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 3,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 4,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    },
+    {
+      "network": 5,
+      "samples": 17,
+      "open_samples": 17,
+      "closed_surface_hits": []
+    }
+  ],
+  "passages": [
+    {
+      "network": 0,
+      "centreline_points": 10,
+      "minimum_clearance_m": 4.630135536193848,
+      "outside": [],
+      "first_rock_hit_z": -586.3479614257812,
+      "surface_z": -343.3502197265625,
+      "no_rock_lid": true
+    },
+    {
+      "network": 1,
+      "centreline_points": 13,
+      "minimum_clearance_m": 11.450889587402344,
+      "outside": [],
+      "first_rock_hit_z": -695.5884399414062,
+      "surface_z": -333.3739929199219,
+      "no_rock_lid": true
+    },
+    {
+      "network": 2,
+      "centreline_points": 16,
+      "minimum_clearance_m": 30.0374698638916,
+      "outside": [],
+      "first_rock_hit_z": -722.0658569335938,
+      "surface_z": -336.8941955566406,
+      "no_rock_lid": true
+    },
+    {
+      "network": 3,
+      "centreline_points": 19,
+      "minimum_clearance_m": 7.364129066467285,
+      "outside": [],
+      "first_rock_hit_z": -812.3946533203125,
+      "surface_z": -331.69952392578125,
+      "no_rock_lid": true
+    },
+    {
+      "network": 4,
+      "centreline_points": 21,
+      "minimum_clearance_m": 36.738250732421875,
+      "outside": [],
+      "first_rock_hit_z": -762.2078247070312,
+      "surface_z": -343.8961181640625,
+      "no_rock_lid": true
+    },
+    {
+      "network": 5,
+      "centreline_points": 25,
+      "minimum_clearance_m": 63.613548278808594,
+      "outside": [],
+      "first_rock_hit_z": -1482.9766845703125,
+      "surface_z": -326.6618347167969,
+      "no_rock_lid": true
+    }
+  ],
+  "upper_coordinates_sha256": "d113d51b74208bec9a9d8831d2e227a9cb7f41c7cf208c02a231ee18d88c7616",
+  "graph_sha256": "2ac21d7513c336fd01f3eac676776448bdd3e0b833b6c3c028e6da4df8f077f8",
+  "passed": true
+}

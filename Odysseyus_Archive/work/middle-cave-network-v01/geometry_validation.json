@@ -1,0 +1,206 @@
+{
+  "networks": [
+    {
+      "id": 0,
+      "vertices": 118364,
+      "faces": 141634,
+      "surface_components": 1,
+      "component_sizes": [
+        118364
+      ],
+      "centreline_samples": 166,
+      "centreline_failures": [],
+      "min_clearance_m": 2.9483141899108887,
+      "bounds": [
+        [
+          -2156.309814453125,
+          642.3098754882812,
+          -1312.7275390625
+        ],
+        [
+          -322.1240234375,
+          2495.02880859375,
+          -296.6568298339844
+        ]
+      ],
+      "seconds": 1.5627243518829346
+    },
+    {
+      "id": 1,
+      "vertices": 91998,
+      "faces": 106176,
+      "surface_components": 1,
+      "component_sizes": [
+        91998
+      ],
+      "centreline_samples": 229,
+      "centreline_failures": [],
+      "min_clearance_m": 2.4408836364746094,
+      "bounds": [
+        [
+          786.8560180664062,
+          1725.104736328125,
+          -1402.4366455078125
+        ],
+        [
+          2082.419189453125,
+          3417.32421875,
+          -280.7410583496094
+        ]
+      ],
+      "seconds": 1.3440146446228027
+    },
+    {
+      "id": 2,
+      "vertices": 89164,
+      "faces": 103446,
+      "surface_components": 1,
+      "component_sizes": [
+        89164
+      ],
+      "centreline_samples": 209,
+      "centreline_failures": [],
+      "min_clearance_m": 2.553398370742798,
+      "bounds": [
+        [
+          2750.643798828125,
+          -610.1447143554688,
+          -1922.2298583984375
+        ],
+        [
+          4596.33837890625,
+          646.3328857421875,
+          -264.6129150390625
+        ]
+      ],
+      "seconds": 1.198071002960205
+    },
+    {
+      "id": 3,
+      "vertices": 80871,
+      "faces": 93063,
+      "surface_components": 1,
+      "component_sizes": [
+        80871
+      ],
+      "centreline_samples": 197,
+      "centreline_failures": [],
+      "min_clearance_m": 2.3606011867523193,
+      "bounds": [
+        [
+          -2409.515869140625,
+          -3098.939453125,
+          -1467.1260986328125
+        ],
+        [
+          -809.9869384765625,
+          -1390.262939453125,
+          -276.3786926269531
+        ]
+      ],
+      "seconds": 1.0867111682891846
+    },
+    {
+      "id": 4,
+      "vertices": 54911,
+      "faces": 64632,
+      "surface_components": 1,
+      "component_sizes": [
+        54911
+      ],
+      "centreline_samples": 112,
+      "centreline_failures": [],
+      "min_clearance_m": 2.5172622203826904,
+      "bounds": [
+        [
+          2287.527099609375,
+          -3344.692626953125,
+          -1355.83837890625
+        ],
+        [
+          4135.5380859375,
+          -2226.0,
+          -258.9091796875
+        ]
+      ],
+      "seconds": 0.7021324634552002
+    },
+    {
+      "id": 5,
+      "vertices": 98626,
+      "faces": 114336,
+      "surface_components": 1,
+      "component_sizes": [
+        98626
+      ],
+      "centreline_samples": 234,
+      "centreline_failures": [],
+      "min_clearance_m": 1.7566871643066406,
+      "bounds": [
+        [
+          -203.35992431640625,
+          -3925.492431640625,
+          -1518.754150390625
+        ],
+        [
+          1007.1032104492188,
+          -2109.997802734375,
+          -208.66444396972656
+        ]
+      ],
+      "seconds": 1.3494622707366943
+    },
+    {
+      "id": 6,
+      "vertices": 81206,
+      "faces": 92665,
+      "surface_components": 1,
+      "component_sizes": [
+        81206
+      ],
+      "centreline_samples": 218,
+      "centreline_failures": [],
+      "min_clearance_m": 2.7692172527313232,
+      "bounds": [
+        [
+          -4317.62158203125,
+          2901.16015625,
+          -1472.517333984375
+        ],
+        [
+          -2734.67236328125,
+          4625.38134765625,
+          -636.8133544921875
+        ]
+      ],
+      "seconds": 1.082622766494751
+    },
+    {
+      "id": 7,
+      "vertices": 85674,
+      "faces": 98732,
+      "surface_components": 1,
+      "component_sizes": [
+        85674
+      ],
+      "centreline_samples": 217,
+      "centreline_failures": [],
+      "min_clearance_m": 3.6940197944641113,
+      "bounds": [
+        [
+          -4615.21630859375,
+          -873.690673828125,
+          -1520.4942626953125
+        ],
+        [
+          -3023.634521484375,
+          992.8794555664062,
+          -898.9955444335938
+        ]
+      ],
+      "seconds": 1.1170146465301514
+    }
+  ],
+  "untouched_upper_coordinates": true,
+  "untouched_upper_topology": true
+}

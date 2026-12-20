@@ -1,0 +1,283 @@
+{
+  "checks": [
+    {
+      "name": "full.finite_mesh",
+      "passed": true,
+      "vertices": 641601
+    },
+    {
+      "name": "full.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -345.0000915527344
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -54.99989318847656
+      ]
+    },
+    {
+      "name": "full.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -54.99989318847656
+    },
+    {
+      "name": "full.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -345.0000915527344
+    },
+    {
+      "name": "single_mesh",
+      "passed": true
+    },
+    {
+      "name": "no_cellular_nodes",
+      "passed": true
+    },
+    {
+      "name": "no_secondary_layer",
+      "passed": true
+    },
+    {
+      "name": "zero_spread_exactly_restores_natural_reference",
+      "passed": true
+    },
+    {
+      "name": "same_XY",
+      "passed": true
+    },
+    {
+      "name": "same_topology_starts",
+      "passed": true
+    },
+    {
+      "name": "same_topology_totals",
+      "passed": true
+    },
+    {
+      "name": "same_topology_loops",
+      "passed": true
+    },
+    {
+      "name": "original_primary_shapes_preserved",
+      "passed": true,
+      "vertices": 148027,
+      "max_change_m": 4.57763671875e-05
+    },
+    {
+      "name": "formerly_empty_southwest_has_new_major_uplifts",
+      "passed": true,
+      "fraction": 0.25744495227678166,
+      "max_uplift_m": 252.74215698242188
+    },
+    {
+      "name": "formerly_empty_southwest_has_new_valleys",
+      "passed": true,
+      "fraction": 0.25978228316210267,
+      "max_lowering_m": -127.19105529785156
+    },
+    {
+      "name": "southwest_contains_major_relief",
+      "passed": true,
+      "percentile_relief_m": 243.88320922851562
+    },
+    {
+      "name": "preserved_control_WORLD_SEED",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Resolution",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Relief strength",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_World Size",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Macro Height",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Canyon Density",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Valley Density",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Trench Density",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Plateau Density",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Terrain Roughness",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Fault Influence",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Transition Density",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Transition Depth",
+      "passed": true
+    },
+    {
+      "name": "preserved_control_Transition Strength",
+      "passed": true
+    },
+    {
+      "name": "seed_849232.finite_mesh",
+      "passed": true,
+      "vertices": 40401
+    },
+    {
+      "name": "seed_849232.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -345.0
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -55.0
+      ]
+    },
+    {
+      "name": "seed_849232.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -55.0
+    },
+    {
+      "name": "seed_849232.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -345.0
+    },
+    {
+      "name": "seed_849232_changes_southwest_macro_placement",
+      "passed": true,
+      "changed_class_fraction": 0.3815625
+    },
+    {
+      "name": "seed_849232_southwest_has_relief",
+      "passed": true
+    },
+    {
+      "name": "seed_849248.finite_mesh",
+      "passed": true,
+      "vertices": 40401
+    },
+    {
+      "name": "seed_849248.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -345.0
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -55.0
+      ]
+    },
+    {
+      "name": "seed_849248.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -55.0
+    },
+    {
+      "name": "seed_849248.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -345.0
+    },
+    {
+      "name": "seed_849248_changes_southwest_macro_placement",
+      "passed": true,
+      "changed_class_fraction": 0.5207291666666667
+    },
+    {
+      "name": "seed_849248_southwest_has_relief",
+      "passed": true
+    },
+    {
+      "name": "seed_deterministic",
+      "passed": true
+    },
+    {
+      "name": "transitions.finite_mesh",
+      "passed": true,
+      "vertices": 40447
+    },
+    {
+      "name": "transitions.10km_xy_extent",
+      "passed": true,
+      "minimum_xyz_m": [
+        -5000.0,
+        -5000.0,
+        -349.0
+      ],
+      "maximum_xyz_m": [
+        5000.0,
+        5000.0,
+        -55.0
+      ]
+    },
+    {
+      "name": "transitions.surface_50m_clear",
+      "passed": true,
+      "shallowest_z_m": -55.0
+    },
+    {
+      "name": "transitions.maximum_depth_350m",
+      "passed": true,
+      "deepest_z_m": -349.0
+    },
+    {
+      "name": "original_transition_system_works",
+      "passed": true
+    },
+    {
+      "name": "saved_file_unchanged",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "duration_seconds": 77.65,
+  "vertices": 641601,
+  "faces": 640000,
+  "controls": {
+    "WORLD_SEED": 849231,
+    "Resolution": 801,
+    "Relief strength": 1.0,
+    "World Size": 10000.0,
+    "Macro Height": 290.0,
+    "Canyon Density": 100.0,
+    "Valley Density": 100.0,
+    "Trench Density": 20.0,
+    "Plateau Density": 1.0,
+    "Terrain Roughness": 1.0,
+    "Fault Influence": 0.0,
+    "Transition Density": 1.0,
+    "Transition Depth": 349.0,
+    "Transition Strength": 0.0,
+    "Regional Spread": 1.0
+  }
+}
