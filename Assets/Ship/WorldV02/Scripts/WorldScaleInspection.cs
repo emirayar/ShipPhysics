@@ -70,10 +70,10 @@ public sealed class WorldScaleInspection : MonoBehaviour
         if (!player || landmarks == null || landmarks.Length == 0) return;
         if (player.helm && player.helm.IsHelming) player.helm.Exit();
         if (player.ladder && player.ladder.IsClimbing) player.ladder.Release();
-        previousCameras = FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        previousCameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
         cameraStates = new bool[previousCameras.Length];
         for (int i = 0; i < previousCameras.Length; i++) { cameraStates[i] = previousCameras[i].enabled; previousCameras[i].enabled = false; }
-        listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None); listenerStates = new bool[listeners.Length];
+        listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include); listenerStates = new bool[listeners.Length];
         for (int i = 0; i < listeners.Length; i++) { listenerStates[i] = listeners[i].enabled; listeners[i].enabled = false; }
         controls = new Behaviour[] { player, player.GetComponent<PlayerInteractor>(), player.GetComponent<ShipInput>() };
         controlStates = new bool[controls.Length];

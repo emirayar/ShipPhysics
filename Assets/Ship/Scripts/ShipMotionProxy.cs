@@ -16,7 +16,7 @@ public sealed class ShipMotionProxy : MonoBehaviour
             foreach(var detail in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(hull,detail);
             // Worn interaction colliders move with the player and must not push the dynamic hull.
             // Keep them enabled for belt raycasts and keep the walkable interior collidable.
-            foreach(var player in Object.FindObjectsByType<CharacterController>(FindObjectsSortMode.None))
+            foreach(var player in Object.FindObjectsByType<CharacterController>())
                 foreach(var worn in player.GetComponentsInChildren<Collider>(true))
                     Physics.IgnoreCollision(hull,worn);
         }
