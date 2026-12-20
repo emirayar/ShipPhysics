@@ -7,10 +7,11 @@ public sealed class ShipLadder : MonoBehaviour
     public float[] deckHeights={.025f,3.625f,7.225f,10.825f};
     public float climbSpeed=1.6f;
     public float sidewaysSpeed=.8f;
-    public float sidewaysHalfWidth=.42f;
+    public float sidewaysHalfWidth=.28f;
     public float exitSpeed=2f;
-    [Min(.35f)] public float climbStandOff=.62f;
-    public float exitX=-5.95f;
+    [Min(.35f)] public float climbStandOff=.50f;
+    [Min(.45f)] public float grabRange=.85f;
+    public float exitX=1.55f;
     public bool IsClimbing { get; private set; }
     public bool IsExiting { get; private set; }
     Vector3 anchor;
@@ -23,8 +24,8 @@ public sealed class ShipLadder : MonoBehaviour
     public bool Near(ShipWalkthroughController actor)
     {
         Vector3 p=ship.InverseTransformPoint(actor.transform.position);
-        return p.x<ladderCenter.x && ladderCenter.x-p.x<climbStandOff+.18f &&
-            Mathf.Abs(p.z-ladderCenter.z)<.53f && p.y>deckHeights[0]-.3f && p.y<deckHeights[3]+.3f;
+        return p.x<ladderCenter.x && ladderCenter.x-p.x<grabRange &&
+            Mathf.Abs(p.z-ladderCenter.z)<.58f && p.y>deckHeights[0]-.35f && p.y<deckHeights[3]+.35f;
     }
     public void Carry()
     {
@@ -58,6 +59,8 @@ public sealed class ShipLadder : MonoBehaviour
                 Vector3 desired=anchor+ship.InverseTransformDirection(motion);
                 desired.y=Mathf.MoveTowards(anchor.y,passageHeight,motion.magnitude);
                 desired.x=Mathf.Min(desired.x,ladderCenter.x-climbStandOff);
+                if(desired.x>exitX+.40f)
+                    desired.z=Mathf.Clamp(desired.z,ladderCenter.z-.35f,ladderCenter.z+.35f);
                 controller.Move(ship.TransformPoint(desired)-player.transform.position);
                 anchor=ship.InverseTransformPoint(player.transform.position);
                 if(anchor.x<=exitX+.09f)Release();
@@ -65,28 +68,35 @@ public sealed class ShipLadder : MonoBehaviour
             }
             return true;
         }
-        // Give the forward-offset first-person camera clearance from the rungs.
+        // Center the capsule in the shaft from both sides so shoulders and back clear the hatch lips.
         float safeX=ladderCenter.x-climbStandOff;
-        if(anchor.x>safeX){
-            controller.Move(ship.right*(Mathf.MoveTowards(anchor.x,safeX,exitSpeed*dt)-anchor.x));
+        float centerSpeed=exitSpeed*1.6f*dt;
+        if(Mathf.Abs(anchor.x-safeX)>.005f){
+            controller.Move(ship.right*(Mathf.MoveTowards(anchor.x,safeX,centerSpeed)-anchor.x));
+            anchor=ship.InverseTransformPoint(player.transform.position);
+        }
+        float minZ=ladderCenter.z-sidewaysHalfWidth;
+        float maxZ=ladderCenter.z+sidewaysHalfWidth;
+        float clampedZ=Mathf.Clamp(anchor.z,minZ,maxZ);
+        if(Mathf.Abs(anchor.z-clampedZ)>.005f){
+            controller.Move(ship.forward*(Mathf.MoveTowards(anchor.z,clampedZ,centerSpeed)-anchor.z));
             anchor=ship.InverseTransformPoint(player.transform.position);
         }
         Vector3 localView=ship.InverseTransformDirection(view);
         int deck=NearestDeck(anchor.y);
-        bool atDeck=Mathf.Abs(anchor.y-deckHeights[deck])<.25f;
-        if(atDeck && input.y>0 && localView.x<-.2f && Mathf.Abs(localView.y)<.7f)
+        bool atDeck=Mathf.Abs(anchor.y-deckHeights[deck])<.45f;
+        if(atDeck && input.y>0 && localView.x<-.15f && Mathf.Abs(localView.y)<.78f)
         {
             BeginExit(deck);return true;
         }
         if(Mathf.Abs(input.x)>.01f)
         {
             float facing=Vector3.Dot(actor.transform.right,ship.forward);
-            float z=Mathf.Clamp(anchor.z+input.x*facing*sidewaysSpeed*dt,
-                ladderCenter.z-sidewaysHalfWidth,ladderCenter.z+sidewaysHalfWidth);
+            float z=Mathf.Clamp(anchor.z+input.x*facing*sidewaysSpeed*dt,minZ,maxZ);
             controller.Move(ship.forward*(z-anchor.z));
             anchor=ship.InverseTransformPoint(player.transform.position);
         }
-        if(Mathf.Abs(input.y)>.01f)
+        if(Mathf.Abs(input.y)>.01f && Mathf.Abs(anchor.x-safeX)<=.15f)
         {
             float direction=(localView.y<-.12f?-1:1)*input.y;
             float y=Mathf.Clamp(anchor.y+direction*climbSpeed*dt,deckHeights[0],deckHeights[3]);

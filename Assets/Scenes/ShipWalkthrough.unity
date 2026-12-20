@@ -46518,10 +46518,11 @@ MonoBehaviour:
   - 10.825
   climbSpeed: 1.6
   sidewaysSpeed: 0.8
-  sidewaysHalfWidth: 0.42
+  sidewaysHalfWidth: 0.28
   exitSpeed: 2
-  climbStandOff: 0.62
-  exitX: 0.05000019
+  climbStandOff: 0.5
+  grabRange: 0.85
+  exitX: 1.55
 --- !u!4 &946598213667224517
 Transform:
   m_ObjectHideFlags: 0
